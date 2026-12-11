@@ -1,34 +1,34 @@
-Virgil Virtual Soundcard - portable for macOS 11+ (Apple silicon and Intel)
+Audio Kolektyw Virtual Soundcard - portable for macOS 11+ (Apple silicon and Intel)
 =======================================================================
 
 Virtual soundcard for Dante networks with a Core Audio device: the Mac appears in Dante
-Controller as a device named "Virgil-<computer name>"; route it there.
+Controller as a device named "AudioKolektyw-<computer name>"; route it there.
 
 This download is not notarised. Before the first start, open Terminal in
 this folder and run:      xattr -dr com.apple.quarantine .
 
 1. Double-click "install-driver.command" (asks for your password) to add the
-   "Virgil Virtual Soundcard" Core Audio device. Core Audio restarts once.
+   "Audio Kolektyw Virtual Soundcard" Core Audio device. Core Audio restarts once.
 
-2. Double-click "Virgil Control". It starts virgild from this folder and opens
-   the Virgil Control window (meters, settings, Stop / Start); it also lives in
+2. Double-click "Audio Kolektyw Controller". It starts virgild from this folder and opens
+   the Audio Kolektyw Controller window (meters, settings, Stop / Start); it also lives in
    the menu bar.
 
-3. In Dante Controller, subscribe Virgil's channels.
+3. In Dante Controller, subscribe Audio Kolektyw's channels.
 
-4. Pick "Virgil Virtual Soundcard" in System Settings > Sound or in your app.
+4. Pick "Audio Kolektyw Virtual Soundcard" in System Settings > Sound or in your app.
 
 Settings: virgil.conf in this folder. Log: virgild.log.
 Run as a normal user, virgild cannot use PTP ports and real-time priority as
 fully as the installed version; for an always-on setup that starts at boot,
-use the installer Virgil-<version>-macos.pkg instead.
+use the installer AudioKolektyw-<version>-macos.pkg instead.
 
-Remove the driver: sudo rm -rf /Library/Audio/Plug-Ins/HAL/VirgilAudio.driver
+Remove the driver: sudo rm -rf /Library/Audio/Plug-Ins/HAL/AudioKolektyw.driver
 and then: sudo killall coreaudiod; sleep 2; sudo killall AirPlayXPCHelper
 (the second command stops a macOS AirPlay loop that can keep coreaudiod busy
 after coreaudiod restarts)
 
-Independent project: Virgil is built on Inferno, an independent open-source
+Independent project: Audio Kolektyw is built on Inferno, an independent open-source
 project, and is not affiliated with, authorized or endorsed by Audinate.
 Dante is a registered trademark of Audinate Pty Ltd. ASIO is a trademark and
 software of Steinberg Media Technologies GmbH. See NOTICE.md.

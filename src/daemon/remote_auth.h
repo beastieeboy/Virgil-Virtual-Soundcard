@@ -1,7 +1,7 @@
 // Remote access to the web panel (remote_access = true): who may use the
 // control API, and keeping remote_password out of what remote clients see.
 //
-// Requests from this computer (127.0.0.0/8) need no password, so Virgil
+// Requests from this computer (127.0.0.0/8) need no password, so Audio Kolektyw
 // Control and the local panel work as before. Any other source must send
 // HTTP Basic credentials (any user name) with remote_password. After
 // kMaxFailures wrong passwords from one address it is locked out for

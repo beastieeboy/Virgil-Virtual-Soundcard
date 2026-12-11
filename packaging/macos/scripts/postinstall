@@ -1,6 +1,6 @@
 #!/bin/sh
-SUPPORT="/Library/Application Support/Virgil"
-PLIST=/Library/LaunchDaemons/org.virgil.virgild.plist
+SUPPORT="/Library/Application Support/AudioKolektyw"
+PLIST=/Library/LaunchDaemons/pl.audiokolektyw.virgild.plist
 
 # Keep a user-edited configuration on upgrade.
 if [ ! -f "$SUPPORT/virgil.conf" ]; then
@@ -8,19 +8,19 @@ if [ ! -f "$SUPPORT/virgil.conf" ]; then
 fi
 
 # Dante names must be unique on the network: a Mac still on the stock name
-# "Virgil" (which every other Virgil computer also starts with) becomes
-# Virgil-<computer name>, as the Raspberry Pi installer does.
+# "AudioKolektyw" (which every other Audio Kolektyw computer also starts with) becomes
+# AudioKolektyw-<computer name>, as the Raspberry Pi installer does.
 CONF="$SUPPORT/virgil.conf"
-if grep -Eq '^[[:space:]]*name[[:space:]]*=[[:space:]]*"?Virgil"?[[:space:]]*$' "$CONF"; then
+if grep -Eq '^[[:space:]]*name[[:space:]]*=[[:space:]]*"?AudioKolektyw"?[[:space:]]*$' "$CONF"; then
 	host=$(scutil --get LocalHostName 2>/dev/null || hostname -s 2>/dev/null)
-	host=$(printf '%s' "$host" | tr -c 'A-Za-z0-9-' '-' | cut -c1-24)
+	host=$(printf '%s' "$host" | tr -c 'A-Za-z0-9-' '-' | cut -c1-17)
 	if [ -n "$host" ]; then
-		sed -i '' -E "s/^[[:space:]]*name[[:space:]]*=.*/name = Virgil-$host/" "$CONF"
+		sed -i '' -E "s/^[[:space:]]*name[[:space:]]*=.*/name = AudioKolektyw-$host/" "$CONF"
 	fi
 fi
 chmod 664 "$SUPPORT/virgil.conf"
 chgrp admin "$SUPPORT/virgil.conf" 2>/dev/null || true
-mkdir -p /Library/Logs/Virgil
+mkdir -p /Library/Logs/AudioKolektyw
 
 # The application firewall, when it is on, would block incoming PTP (UDP
 # 319/320) and Dante control traffic for virgild: allow it. Off: leave it

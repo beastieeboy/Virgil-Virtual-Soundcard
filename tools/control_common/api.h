@@ -1,4 +1,4 @@
-// Virgil Control (all platforms): talking to virgild's local control API.
+// Audio Kolektyw Controller (all platforms): talking to virgild's local control API.
 #pragma once
 
 #include <map>
@@ -67,12 +67,12 @@ struct Status {
   double offset_us = 0;
   std::string grandmaster;
   // What the PTP follower has heard ("clock.ptp"; absent from older daemons,
-  // with clock = free, while stopped or while Virgil leads the clock).
+  // with clock = free, while stopped or while Audio Kolektyw leads the clock).
   bool ptp_info = false;
   unsigned ptp_senders = 0;       // hosts heard sending PTP
   bool ptp_master_heard = false;  // a clock leader was followed since start
   double no_leader_s = 0;         // seconds without a clock leader
-  std::string ptp_adapter;        // OS name of the adapter Virgil runs on
+  std::string ptp_adapter;        // OS name of the adapter Audio Kolektyw runs on
   unsigned long long late_ticks = 0, clock_steps = 0;
   unsigned long long dropouts_last_hour = 0;
   std::vector<std::string> tx_names, rx_names;  // channel names (Dante Controller)

@@ -1,4 +1,4 @@
-// Virgil Control for Linux (GTK 3): the windows that used to be pages of the
+// Audio Kolektyw Controller for Linux (GTK 3): the windows that used to be pages of the
 // browser control panel, drawn natively on the shared models of
 // tools/control_common:
 //   * Dropouts and diagnostics (diagnostics_model.h)

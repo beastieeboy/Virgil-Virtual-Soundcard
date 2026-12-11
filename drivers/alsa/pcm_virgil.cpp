@@ -160,7 +160,7 @@ snd_pcm_uframes_t avail_min(const VirgilPcm* p) {
 // later at whatever phase a free-running interval timer happens to have.
 // Re-armed wherever that moment changes (start, transfer, poll_revents when
 // not ready, prepare, stop). Without a clock (not started, xrun, daemon
-// gone) it ticks once per Virgil tick, so a waiting app still sees the state
+// gone) it ticks once per Audio Kolektyw tick, so a waiting app still sees the state
 // change.
 void arm_timer(VirgilPcm* p) {
   const snd_pcm_ioplug_t* io = &p->io;
@@ -411,7 +411,7 @@ uint32_t max_buffer_frames(const virgil::Client& c) {
   return m > 64 ? uint32_t(std::min<int64_t>(m, 1 << 20)) : 64;
 }
 
-// A buffer under ~10 ms, or a period under two Virgil ticks, leaves little
+// A buffer under ~10 ms, or a period under two Audio Kolektyw ticks, leaves little
 // slack for the application's scheduling (on a Raspberry Pi it regularly
 // misses its deadline by 8-38 ms). Only a hint: such buffers do work on a
 // quiet machine.
@@ -422,7 +422,7 @@ void hint_small_buffer(VirgilPcm* p) {
   const uint64_t tick = p->client.period_frames();
   if (io->buffer_size >= min_buffer && io->period_size >= 2 * tick) return;
   p->small_buffer_hinted = true;
-  SNDERR("virgil: %s buffer of %.1f ms (period %.1f ms, Virgil tick %.1f ms) is small; if you hear "
+  SNDERR("virgil: %s buffer of %.1f ms (period %.1f ms, Audio Kolektyw tick %.1f ms) is small; if you hear "
          "dropouts raise the app's buffer (>= 10 ms on a Raspberry Pi)",
          io->stream == SND_PCM_STREAM_PLAYBACK ? "playback" : "capture",
          1000.0 * double(io->buffer_size) / io->rate, 1000.0 * double(io->period_size) / io->rate,
@@ -592,7 +592,7 @@ SND_PCM_PLUGIN_DEFINE_FUNC(virgil) {
   auto* p = new VirgilPcm;
   p->shm_name = shm_name;
   p->io.version = SND_PCM_IOPLUG_VERSION;
-  p->io.name = "Virgil Virtual Soundcard (Dante)";
+  p->io.name = "Audio Kolektyw Virtual Soundcard (Dante)";
   p->io.callback = &kCallbacks;
   p->io.private_data = p;
   p->io.mmap_rw = 0;
@@ -615,10 +615,10 @@ SND_PCM_PLUGIN_DEFINE_FUNC(virgil) {
                                                           : p->client.open_error().c_str());
     else if (!p->client.daemon_alive())
       SNDERR("virgil: %s", p->client.header()->state.load() == virgil::kStateStopped
-                               ? "Virgil is stopped: press Start in Virgil Control"
-                               : "the Virgil daemon is not responding: restart virgild");
+                               ? "Audio Kolektyw is stopped: press Start in Audio Kolektyw Controller"
+                               : "the Audio Kolektyw daemon is not responding: restart virgild");
     else
-      SNDERR("virgil: no free playback slot (all Virgil playback slots are in use)");
+      SNDERR("virgil: no free playback slot (all Audio Kolektyw playback slots are in use)");
     close(p->timer_fd);
     delete p;
     return -ENODEV;

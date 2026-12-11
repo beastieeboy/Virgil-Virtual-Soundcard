@@ -1,5 +1,5 @@
 // Audio interface sample conversion and channel selection
-// (tools/control_win/asio_convert.h, used by Virgil Control's ASIO host and
+// (tools/control_win/asio_convert.h, used by Audio Kolektyw Controller's ASIO host and
 // WASAPI multichannel paths). Part of virgil_unit_tests: portable.
 #include <cstdint>
 #include <cstring>

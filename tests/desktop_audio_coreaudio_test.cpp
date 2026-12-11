@@ -60,7 +60,7 @@ TEST(coreaudio_backend_lists_and_reports) {
   for (const auto& d : outs) {
     CHECK(!d.id.empty());
     CHECK(!d.name.empty());
-    CHECK(d.id.rfind("org.virgil.control.desktop-audio.", 0) != 0);  // never our own aggregates
+    CHECK(d.id.rfind("pl.audiokolektyw.control.desktop-audio.", 0) != 0);  // never our own aggregates
     if (d.is_default) ++defaults;
     std::printf("  output: %s (%s)%s\n", d.name.c_str(), d.id.c_str(), d.is_default ? " [default]" : "");
   }
@@ -79,7 +79,7 @@ TEST(coreaudio_backend_lists_and_reports) {
     CHECK(!d.id.empty());
     CHECK(!d.name.empty());
     CHECK(d.channels > 0);
-    CHECK(d.id.rfind("org.virgil.control.desktop-audio.", 0) != 0);
+    CHECK(d.id.rfind("pl.audiokolektyw.control.desktop-audio.", 0) != 0);
     if (d.is_default) ++in_defaults;
     std::printf("  input: %s (%s), %u channels%s\n", d.name.c_str(), d.id.c_str(), d.channels,
                 d.is_default ? " [default]" : "");

@@ -41,9 +41,9 @@ enum : AudioObjectID {
   kObjectID_Stream_Output = 4,
 };
 
-#define kDeviceUID "Virgil-Virtual-Soundcard"
-#define kDeviceModelUID "Virgil-Virtual-Soundcard-Model"
-#define kManufacturer "Virgil Project"
+#define kDeviceUID "AudioKolektyw-Virtual-Soundcard"
+#define kDeviceModelUID "AudioKolektyw-Virtual-Soundcard-Model"
+#define kManufacturer "Audio Kolektyw"
 
 // ---- state ------------------------------------------------------------------
 
@@ -102,13 +102,13 @@ struct State {
   // announced again for the new channel counts.
   std::atomic<bool> names_dirty{false};
   // Whether the device exists for the HAL. Like Dante Virtual Soundcard, the
-  // soundcard is there only while Virgil runs: it goes away on Stop in Virgil
+  // soundcard is there only while Audio Kolektyw runs: it goes away on Stop in Audio Kolektyw
   // Control, or when virgild has been gone for a while (see update_presence).
   std::atomic<bool> published{false};
 };
 
 // How long the soundcard stays after virgild was last seen running, unless
-// it was stopped from Virgil Control: covers engine restarts for a settings
+// it was stopped from Audio Kolektyw Controller: covers engine restarts for a settings
 // or network change and a crashed virgild that launchd restarts.
 constexpr int64_t kPresenceGraceNs = 15000000000LL;
 
@@ -310,7 +310,7 @@ void watch_format();
 // What virgild says about running, read from its shared memory.
 struct Presence {
   bool alive = false;    // ticking now
-  bool stopped = false;  // stopped from Virgil Control
+  bool stopped = false;  // stopped from Audio Kolektyw Controller
 };
 Presence read_presence() {
   Presence p;
@@ -337,7 +337,7 @@ OSStatus Initialize(AudioServerPlugInDriverRef inDriver, AudioServerPlugInHostRe
 // Asks the host to change the device when virgild's format differs from the
 // one we publish (8 channels until virgild is first seen, for example).
 // Tells the host that channel names changed (renamed in Dante Controller or
-// in Virgil's settings).
+// in Audio Kolektyw's settings).
 void notify_names(AudioServerPlugInHostRef host) {
   std::vector<AudioObjectPropertyAddress> addrs;
   UInt32 in, out;
@@ -382,7 +382,7 @@ void set_published(bool on) {
   host->PropertiesChanged(host, kObjectID_PlugIn, 2, addrs);
 }
 
-// Shows the device while virgild runs. Stop in Virgil Control hides it at
+// Shows the device while virgild runs. Stop in Audio Kolektyw Controller hides it at
 // once; virgild just gone (restarting the engine, crashed) hides it only
 // after kPresenceGraceNs, so apps keep the device through a restart.
 void update_presence(int64_t* last_alive_ns) {
@@ -673,7 +673,7 @@ OSStatus GetPropertyData(AudioServerPlugInDriverRef inDriver, AudioObjectID id, 
           name = CFStringCreateWithCString(nullptr, buf, kCFStringEncodingUTF8);
         }
         // Invalid UTF-8 (cut inside a character) gives NULL: never hand that out.
-        if (!name) name = CFSTR("Virgil Virtual Soundcard");
+        if (!name) name = CFSTR("Audio Kolektyw Virtual Soundcard");
         return put<CFStringRef>(inDataSize, outDataSize, outData, name);
       }
       case kAudioObjectPropertyElementName: {
@@ -757,7 +757,7 @@ OSStatus GetPropertyData(AudioServerPlugInDriverRef inDriver, AudioObjectID id, 
         return kAudioHardwareNoError;
       case kAudioObjectPropertyName:
         return put<CFStringRef>(inDataSize, outDataSize, outData,
-                                input ? CFSTR("Virgil Network In") : CFSTR("Virgil Network Out"));
+                                input ? CFSTR("Audio Kolektyw Network In") : CFSTR("Audio Kolektyw Network Out"));
       case kAudioStreamPropertyIsActive:
         return put<UInt32>(inDataSize, outDataSize, outData,
                            input ? g.input_active : g.output_active);

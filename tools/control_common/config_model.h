@@ -1,4 +1,4 @@
-// Virgil Control (all platforms): the channel name editor and the plain
+// Audio Kolektyw Controller (all platforms): the channel name editor and the plain
 // configuration file editor ("Edit configuration…"), on top of virgild's
 // GET / POST /api/config.
 //
@@ -32,7 +32,7 @@ struct SaveResult {
   bool conflict = false;  // 409: changed elsewhere since `base_version`; reload
   std::string error;      // the daemon's message ("line 3: unknown key 'x'", ...)
   std::string path;       // where it was saved
-  bool enabled = true;    // false: Virgil is stopped, settings apply when started
+  bool enabled = true;    // false: Audio Kolektyw is stopped, settings apply when started
 };
 // POST /api/config with `text`. `base_version` ("" = save regardless) is the
 // ConfigText::version the edit started from.

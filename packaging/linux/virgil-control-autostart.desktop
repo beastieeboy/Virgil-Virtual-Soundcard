@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Virgil Control
-Comment=Virgil virtual soundcard status in the system tray
+Name=Audio Kolektyw Controller
+Comment=Audio Kolektyw virtual soundcard status in the system tray
 Exec=virgil-control --tray
 Icon=virgil
 Terminal=false

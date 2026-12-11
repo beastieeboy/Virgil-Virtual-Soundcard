@@ -15,7 +15,7 @@ void SleepGuard::enforce(bool want) {
   if (want) {
     IOPMAssertionID id = kIOPMNullAssertionID;
     const IOReturn r = IOPMAssertionCreateWithName(kIOPMAssertPreventUserIdleSystemSleep, kIOPMAssertionLevelOn,
-                                                   CFSTR("Virgil is on the Dante network"), &id);
+                                                   CFSTR("Audio Kolektyw is on the Dante network"), &id);
     if (r != kIOReturnSuccess) {
       if (!failed_logged_) VIRGIL_LOG_WARN("could not keep the Mac awake (IOKit error 0x%x)", unsigned(r));
       failed_logged_ = true;
@@ -23,7 +23,7 @@ void SleepGuard::enforce(bool want) {
     }
     id_ = id;
     held_ = true;
-    VIRGIL_LOG_INFO("prevent_idle_sleep: the Mac will not idle-sleep while Virgil runs");
+    VIRGIL_LOG_INFO("prevent_idle_sleep: the Mac will not idle-sleep while Audio Kolektyw runs");
   } else {
     IOPMAssertionRelease(IOPMAssertionID(id_));
     held_ = false;

@@ -1,10 +1,10 @@
 #!/bin/sh
-# Download the newest Virgil Raspberry Pi installer from GitHub and run it:
-#   curl -fsSL https://raw.githubusercontent.com/Audbol/Virgil-Virtual-Soundcard/HEAD/packaging/raspberry-pi/get-virgil.sh | sh
+# Download the newest Audio Kolektyw Raspberry Pi installer from GitHub and run it:
+#   curl -fsSL https://raw.githubusercontent.com/beastieeboy/Virgil-Virtual-Soundcard/HEAD/packaging/raspberry-pi/get-virgil.sh | sh
 # Options after "sh -s --" go to the installer (--name, --interface).
 # While the repository is private, set GITHUB_TOKEN to a token that can read it.
 set -eu
-repo=${VIRGIL_REPO:-Audbol/Virgil-Virtual-Soundcard}
+repo=${VIRGIL_REPO:-beastieeboy/Virgil-Virtual-Soundcard}
 api="https://api.github.com/repos/$repo/releases?per_page=20"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -19,7 +19,7 @@ get() {  # get URL OUT [extra curl args]
 }
 
 command -v curl >/dev/null 2>&1 || { echo "please install curl first: sudo apt install curl" >&2; exit 1; }
-echo "Looking up the newest Virgil release..."
+echo "Looking up the newest Audio Kolektyw release..."
 get "$api" "$tmp/releases.json" || {
 	echo "Could not reach GitHub (is the Pi online? private repository: set GITHUB_TOKEN)." >&2
 	exit 1

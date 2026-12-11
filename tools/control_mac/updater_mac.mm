@@ -14,15 +14,15 @@ NSString* const kInstallScript =
     @"umask 077\n"
     @"d=$(/usr/bin/mktemp -d /private/var/root/virgil-update.XXXXXX)\n"
     @"trap '/bin/rm -rf \"$d\"' EXIT\n"
-    @"/bin/cp \"$1\" \"$d/Virgil.pkg\"\n"
-    @"got=$(/usr/bin/shasum -a 256 \"$d/Virgil.pkg\" | /usr/bin/cut -c1-64)\n"
+    @"/bin/cp \"$1\" \"$d/AudioKolektyw.pkg\"\n"
+    @"got=$(/usr/bin/shasum -a 256 \"$d/AudioKolektyw.pkg\" | /usr/bin/cut -c1-64)\n"
     @"[ \"$got\" = \"$2\" ] || { echo 'The downloaded file changed before it was installed.' >&2; exit 65; }\n"
-    @"/usr/sbin/installer -pkg \"$d/Virgil.pkg\" -target / 2>&1\n";
+    @"/usr/sbin/installer -pkg \"$d/AudioKolektyw.pkg\" -target / 2>&1\n";
 
 NSString* const kPrivileged =
     @"on run argv\n"
     @"  do shell script \"/bin/sh -c \" & quoted form of (item 1 of argv) & \" sh \" & quoted form of (item 2 of "
-    @"argv) & \" \" & quoted form of (item 3 of argv) with prompt \"Virgil Control wants to install an update.\" "
+    @"argv) & \" \" & quoted form of (item 3 of argv) with prompt \"Audio Kolektyw Controller wants to install an update.\" "
     @"with administrator privileges\n"
     @"end run\n";
 
@@ -72,10 +72,10 @@ static VCUpdater* g_updater = nil;
                                       styleMask:NSWindowStyleMaskTitled
                                         backing:NSBackingStoreBuffered
                                           defer:NO];
-  _panel.title = @"Virgil update";
+  _panel.title = @"Audio Kolektyw update";
   _panel.releasedWhenClosed = NO;
   _panel.hidesOnDeactivate = NO;
-  _label = [NSTextField labelWithString:[NSString stringWithFormat:@"Downloading Virgil %@…", _version]];
+  _label = [NSTextField labelWithString:[NSString stringWithFormat:@"Downloading Audio Kolektyw %@…", _version]];
   _label.frame = NSMakeRect(20, 70, 360, 18);
   _bar = [[NSProgressIndicator alloc] initWithFrame:NSMakeRect(20, 46, 360, 18)];
   _bar.indeterminate = NO;
@@ -92,7 +92,7 @@ static VCUpdater* g_updater = nil;
                                       delegateQueue:[NSOperationQueue mainQueue]];
   NSMutableURLRequest* req = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:@(_asset.url.c_str())]];
   req.timeoutInterval = 30;
-  [req setValue:@"Virgil-Control" forHTTPHeaderField:@"User-Agent"];
+  [req setValue:@"AudioKolektyw-Controller" forHTTPHeaderField:@"User-Agent"];
   [[_session downloadTaskWithRequest:req] resume];
 }
 
@@ -144,7 +144,7 @@ static VCUpdater* g_updater = nil;
 }
 
 - (NSString*)package {
-  return [_folder stringByAppendingPathComponent:@"Virgil.pkg"];
+  return [_folder stringByAppendingPathComponent:@"AudioKolektyw.pkg"];
 }
 
 - (void)URLSession:(NSURLSession*)s task:(NSURLSessionTask*)t didCompleteWithError:(NSError*)error {
@@ -164,7 +164,7 @@ static VCUpdater* g_updater = nil;
 }
 
 - (void)install {
-  _label.stringValue = [NSString stringWithFormat:@"Installing Virgil %@…", _version];
+  _label.stringValue = [NSString stringWithFormat:@"Installing Audio Kolektyw %@…", _version];
   _cancel.hidden = YES;
   _bar.indeterminate = YES;
   [_bar startAnimation:nil];
@@ -202,7 +202,7 @@ static VCUpdater* g_updater = nil;
   t.executableURL = [NSURL fileURLWithPath:@"/bin/sh"];
   t.arguments = @[
     @"-c", @"while /bin/kill -0 \"$1\" 2>/dev/null; do /bin/sleep 0.2; done; exec /usr/bin/open -a \"$2\"", @"sh",
-    [NSString stringWithFormat:@"%d", getpid()], @"/Applications/Virgil Control.app"
+    [NSString stringWithFormat:@"%d", getpid()], @"/Applications/Audio Kolektyw Controller.app"
   ];
   [t launchAndReturnError:nil];
   [NSApp terminate:nil];

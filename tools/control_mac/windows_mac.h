@@ -1,4 +1,4 @@
-// Virgil Control for macOS (AppKit): the "Dropouts and diagnostics" window,
+// Audio Kolektyw Controller for macOS (AppKit): the "Dropouts and diagnostics" window,
 // the channel name editor and the configuration file editor, the same as
 // the Windows and Linux ones (shared models in tools/control_common). Each
 // opens once (non-modal) and comes forward when opened again. Main thread

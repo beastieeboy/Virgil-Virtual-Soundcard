@@ -1,5 +1,10 @@
 #!/bin/sh
 # Stop a running virgild before its files are replaced.
-launchctl bootout system/org.virgil.virgild 2>/dev/null || \
-	launchctl unload /Library/LaunchDaemons/org.virgil.virgild.plist 2>/dev/null || true
+launchctl bootout system/pl.audiokolektyw.virgild 2>/dev/null || \
+	launchctl unload /Library/LaunchDaemons/pl.audiokolektyw.virgild.plist 2>/dev/null || true
+# The original Virgil (org.virgil.virgild) would fight over the same Dante and
+# PTP ports: stop it and keep it from starting at boot. Its files stay; run
+# its own uninstall.sh to remove it.
+launchctl bootout system/org.virgil.virgild 2>/dev/null || true
+launchctl disable system/org.virgil.virgild 2>/dev/null || true
 exit 0

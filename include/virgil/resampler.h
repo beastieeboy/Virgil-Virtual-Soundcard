@@ -1,6 +1,6 @@
 // Sample-rate conversion with a continuously variable ratio, and a clock
 // bridge that uses it to carry audio between two free-running clocks (a
-// Windows audio device and Virgil's Dante media clock).
+// Windows audio device and Audio Kolektyw's Dante media clock).
 //
 // Portable C++, no allocation after init(), no locks: Resampler is used by one
 // thread; AdaptiveBridge by one producer and one consumer thread.

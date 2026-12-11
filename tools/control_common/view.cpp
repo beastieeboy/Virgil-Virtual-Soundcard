@@ -26,6 +26,22 @@ std::string fmt(const char* f, ...) {
   return buf;
 }
 
+// Glow: soft halos (translucent layers) around a lit element, so meters and
+// status lights look like LEDs behind glass.
+void glow_rect(Canvas& c, const Rect& r, unsigned rgb) {
+  c.fill_round(Rect{r.l - 3.5f, r.t - 2.5f, r.r + 3.5f, r.b + 2.5f}, 3, rgb, 0.10f);
+  c.fill_round(Rect{r.l - 1.5f, r.t - 1.f, r.r + 1.5f, r.b + 1.f}, 2, rgb, 0.22f);
+  c.fill(r, rgb);
+}
+
+void glow_dot(Canvas& c, float cx, float cy, float radius, unsigned rgb) {
+  for (float k : {3.2f, 2.2f}) {
+    const float rr = radius * k;
+    c.fill_round(Rect{cx - rr, cy - rr, cx + rr, cy + rr}, rr, rgb, k > 3 ? 0.10f : 0.22f);
+  }
+  c.dot(cx, cy, radius, rgb);
+}
+
 float strip_w(unsigned n) {
   const unsigned total = std::max(1u, n);
   if (total <= 16) return 20;
@@ -126,12 +142,13 @@ void StatusView::draw_group(Canvas& c, float x, float y, const std::string& capt
       const float thr_db = -60.f + 60.f * float(k + 1) / segs;
       const unsigned on = thr_db > -6.f ? kBad : thr_db > -18.f ? kWarn : kOk;
       const Rect r{sx, sy + 1, sx + sw, sy + seg_h};
-      if (k < lit) c.fill(r, on);
+      if (k < lit) glow_rect(c, r, on);
       else if (k == hold && st.hold > 0.02f) c.fill(r, on, 0.85f);
       else c.fill(r, kSegOff);
     }
     const bool clip = st.clip_t && now_ - st.clip_t < 2000;
-    c.fill(Rect{sx, top - 7, sx + sw, top - 3}, clip ? kBad : kSegOff);
+    if (clip) glow_rect(c, Rect{sx, top - 7, sx + sw, top - 3}, kBad);
+    else c.fill(Rect{sx, top - 7, sx + sw, top - 3}, kSegOff);
     if (n <= 32 || ch % (n <= 64 ? 4 : 8) == 0)
       c.text(std::to_string(ch + 1), Font::Small, Rect{sx - 6, top + h + 4, sx + sw + 6, top + h + 18}, kMuted,
              Align::Center);
@@ -140,10 +157,11 @@ void StatusView::draw_group(Canvas& c, float x, float y, const std::string& capt
 
 void StatusView::draw_button(Canvas& c, const Button& b, int index) {
   const bool hov = hover_ == index, down = down_ == index;
-  const unsigned bg = b.primary ? kEmber : (down ? 0x2C3137 : hov ? 0x262A30 : kPanel);
+  const unsigned bg = b.primary ? kEmber : (down ? 0x22244A : hov ? 0x1B1D3C : kPanel);
+  if (b.primary) c.fill_round(Rect{b.r.l - 3, b.r.t - 3, b.r.r + 3, b.r.b + 3}, 7, kEmber, hov ? 0.35f : 0.2f);
   c.fill_round(b.r, 4, bg);
-  if (!b.primary) c.stroke_round(b.r, 4, hov ? 0x4A5058 : 0x383D44);
-  c.text(b.label, Font::Button, b.r, b.primary ? 0x1A0D06 : kText, Align::Center);
+  if (!b.primary) c.stroke_round(b.r, 4, hov ? 0x4A4E8A : 0x2E3160);
+  c.text(b.label, Font::Button, b.r, b.primary ? 0xFFFFFF : kText, Align::Center);
 }
 
 void StatusView::paint(Canvas& c, float W, float H) {
@@ -152,7 +170,11 @@ void StatusView::paint(Canvas& c, float W, float H) {
 
   // Header.
   c.fill(Rect{0, 0, W, kHeader}, kPanel);
-  c.hline(0, W, kHeader - 0.5f, kLine);
+  // Neon strip under the header: cyan into magenta, with a glow.
+  c.fill(Rect{0, kHeader - 4, W / 2, kHeader}, kCyan, 0.12f);
+  c.fill(Rect{W / 2, kHeader - 4, W, kHeader}, kMagenta, 0.12f);
+  c.fill(Rect{0, kHeader - 1.5f, W / 2, kHeader}, kCyan, 0.9f);
+  c.fill(Rect{W / 2, kHeader - 1.5f, W, kHeader}, kMagenta, 0.9f);
   c.logo(Rect{kPad, 16, kPad + 44, 60});
   const float tx = kPad + 58;
   // The clock state on the right first: the name and subtitle stop before it
@@ -161,7 +183,7 @@ void StatusView::paint(Canvas& c, float W, float H) {
   const float cw = std::max(c.text_width(cv.line1, Font::Label), c.text_width(cv.line2, Font::Sub)) + 24;
   const float cx = W - kPad - cw;
   const float right = cx - 12;
-  c.text(s.reachable && !s.name.empty() ? s.name : "Virgil", Font::Title, Rect{tx, 14, right, 38}, kText,
+  c.text(s.reachable && !s.name.empty() ? s.name : "Audio Kolektyw", Font::Title, Rect{tx, 14, right, 38}, kText,
          Align::Left);
   std::vector<std::string> subs;
   if (s.reachable && !s.address.empty()) {
@@ -170,7 +192,7 @@ void StatusView::paint(Canvas& c, float W, float H) {
     subs.push_back(s.address + fmt(" · %g kHz · %u/%u · %g ms", s.rate / 1000.0, s.tx, s.rx, s.latency_us / 1000.0));
     subs.push_back(s.address);
   } else {
-    subs = {"Virtual Interface Routing Gateway for Inferno-based Low-latency audio",
+    subs = {"Audio Kolektyw Controller · virtual soundcard for Dante networks",
             "Virtual soundcard for Dante networks", "Dante virtual soundcard"};
   }
   std::string sub = subs.back();
@@ -181,7 +203,7 @@ void StatusView::paint(Canvas& c, float W, float H) {
     }
   c.text(sub, Font::Sub, Rect{tx, 40, right, 60}, kMuted, Align::Left);
 
-  c.dot(cx + 4, cv.line2.empty() ? 38.f : 28.f, 4, cv.color);
+  glow_dot(c, cx + 4, cv.line2.empty() ? 38.f : 28.f, 4, cv.color);
   c.text(cv.line1, Font::Label,
          Rect{cx + 16, cv.line2.empty() ? 28.f : 18.f, W - kPad, cv.line2.empty() ? 48.f : 38.f}, kText,
          Align::Left);
@@ -189,18 +211,18 @@ void StatusView::paint(Canvas& c, float W, float H) {
 
   buttons_.clear();
   if (!s.reachable) {
-    c.text("The Virgil service is not running.", Font::Big, Rect{0, kHeader + 70, W, kHeader + 100}, kText,
+    c.text("The Audio Kolektyw service is not running.", Font::Big, Rect{0, kHeader + 70, W, kHeader + 100}, kText,
            Align::Center);
     c.text("It normally starts with the computer. Start it now, or check the log for errors.", Font::Sub,
            Rect{0, kHeader + 100, W, kHeader + 120}, kMuted, Align::Center);
     buttons_.push_back({Rect{W / 2 - 70, kHeader + 140, W / 2 + 70, kHeader + 172}, "Start service",
                         Action::StartService, true});
   } else if (s.state == "stopped") {
-    c.text("Virgil is stopped.", Font::Big, Rect{0, kHeader + 70, W, kHeader + 100}, kText, Align::Center);
+    c.text("Audio Kolektyw is stopped.", Font::Big, Rect{0, kHeader + 70, W, kHeader + 100}, kText, Align::Center);
     c.text("It is off the Dante network, its ports are free and apps cannot use the soundcard.", Font::Sub,
            Rect{0, kHeader + 100, W, kHeader + 120}, kMuted, Align::Center);
     buttons_.push_back(
-        {Rect{W / 2 - 70, kHeader + 140, W / 2 + 70, kHeader + 172}, "Start Virgil", Action::Start, true});
+        {Rect{W / 2 - 70, kHeader + 140, W / 2 + 70, kHeader + 172}, "Start Audio Kolektyw", Action::Start, true});
   } else {
     // Meter bridge: from the network (what apps record) on top, to the
     // network (what apps play) below.
@@ -218,7 +240,7 @@ void StatusView::paint(Canvas& c, float W, float H) {
       const Rect box{kPad, top, W - kPad, bottom};
       c.fill_round(box, 4, kPanel);
       c.stroke_round(box, 4, kLine);
-      c.dot(kPad + 14, top + 15, 4, kWarn);
+      glow_dot(c, kPad + 14, top + 15, 4, kWarn);
       c.text(notice.title, Font::Label, Rect{kPad + 26, top + 5, W - kPad - 10, top + 25}, kText, Align::Left);
       float y = top + 26;
       for (const std::string& h : notice.hints) {
@@ -260,7 +282,7 @@ void StatusView::paint(Canvas& c, float W, float H) {
     c.text(stopped ? "Stopped" : apps.empty() ? "No apps connected" : apps, Font::Label,
            Rect{kPad, H - kFooter, text_r, H - kFooter / 2 - 2}, apps.empty() ? kMuted : kText, Align::Left);
     // Version, and how many dropouts the last hour had (details: Dropouts).
-    const std::string ver = "Virgil " + s.version + "   ·   ";
+    const std::string ver = "Audio Kolektyw " + s.version + "   ·   ";
     c.text(ver, Font::Sub, Rect{kPad, H - kFooter / 2 - 4, text_r, H - 8}, kDim, Align::Left);
     const float vx = kPad + c.text_width(ver, Font::Sub);
     const unsigned long long n = s.dropouts_last_hour;
@@ -294,10 +316,10 @@ Action StatusView::release(float x, float y) {
 }
 
 std::string tray_tooltip(const Status& s) {
-  if (!s.reachable) return "Virgil: service not running";
+  if (!s.reachable) return "Audio Kolektyw: service not running";
   // The same state as the window's header.
   const ClockNotice notice = clock_notice(s);
-  std::string t = "Virgil — " + s.name + "\n" + (notice.show ? notice.title : clock_view(s).line1);
+  std::string t = "Audio Kolektyw — " + s.name + "\n" + (notice.show ? notice.title : clock_view(s).line1);
   unsigned playing = 0;
   for (const auto& c : s.clients) playing += c.active;
   if (playing) t += fmt("\n%u app%s playing", playing, playing == 1 ? "" : "s");

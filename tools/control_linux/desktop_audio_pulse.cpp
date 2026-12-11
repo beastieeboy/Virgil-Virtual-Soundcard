@@ -1,6 +1,6 @@
 // Desktop audio backend for Linux: the PulseAudio client API, which PipeWire
 // serves as well (pipewire-pulse, the default on current Ubuntu, Mint, Fedora
-// and Debian desktops). libpulse is loaded at run time, so Virgil Control
+// and Debian desktops). libpulse is loaded at run time, so Audio Kolektyw Controller
 // starts and works without it (desktop audio then says what it needs).
 //
 //   output device   record from the sink's monitor source ("<sink>.monitor")
@@ -19,7 +19,7 @@
 // sources, sink inputs and the default sink and source is kept up to date by subscription events
 // on the mainloop thread, so the queries the engine and the window make never
 // wait for the server. Streams ask for float32 at the sink's own rate; the
-// engine's AdaptiveBridge converts to Virgil's rate and follows the drift.
+// engine's AdaptiveBridge converts to Audio Kolektyw's rate and follows the drift.
 #include <dlfcn.h>
 #include <unistd.h>
 
@@ -195,10 +195,10 @@ class PulseBackend : public Backend {
       pa_.threaded_mainloop_lock(ml_);
       drop_context();
       pa_proplist* p = pa_.proplist_new();
-      pa_.proplist_sets(p, "application.name", "Virgil Control");
-      pa_.proplist_sets(p, "application.id", "org.virgil.Control");
+      pa_.proplist_sets(p, "application.name", "Audio Kolektyw Controller");
+      pa_.proplist_sets(p, "application.id", "pl.audiokolektyw.Control");
       pa_.proplist_sets(p, "application.icon_name", "virgil");
-      ctx_ = pa_.context_new_with_proplist(pa_.threaded_mainloop_get_api(ml_), "Virgil Control", p);
+      ctx_ = pa_.context_new_with_proplist(pa_.threaded_mainloop_get_api(ml_), "Audio Kolektyw Controller", p);
       pa_.proplist_free(p);
       {
         std::lock_guard<std::mutex> l(mu_);
@@ -306,8 +306,8 @@ class PulseBackend : public Backend {
       const InputRec& in = kv.second;
       if (in.pid == self_pid_) continue;
       if (all) {
-        // Not what plays on a Virgil sink, if the user made one (that would
-        // send Virgil's own playback back into it).
+        // Not what plays on a Audio Kolektyw sink, if the user made one (that would
+        // send Audio Kolektyw's own playback back into it).
         auto s = sinks_.find(in.sink);
         if (s != sinks_.end() && lower(s->second.name).find("virgil") != std::string::npos) continue;
       } else if (want.empty() || (lower(in.binary) != want && lower(in.app_name) != want)) {

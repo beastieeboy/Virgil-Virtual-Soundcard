@@ -111,7 +111,7 @@ GtkWidget* new_window(GtkWindow* parent, GdkPixbuf* icon, const char* title, int
 
 void message(GtkWindow* parent, GtkMessageType type, const std::string& text) {
   GtkWidget* d = gtk_message_dialog_new(parent, GTK_DIALOG_MODAL, type, GTK_BUTTONS_OK, "%s", text.c_str());
-  gtk_window_set_title(GTK_WINDOW(d), "Virgil");
+  gtk_window_set_title(GTK_WINDOW(d), "Audio Kolektyw");
   gtk_dialog_run(GTK_DIALOG(d));
   gtk_widget_destroy(d);
 }
@@ -252,7 +252,7 @@ void diag_refresh(const std::shared_ptr<Diag>& s) {
         s->loading = false;
         if (!s->w) return;
         if (!f.ok) {
-          set_markup(s->err, f.error.empty() ? "The Virgil service is not running." : f.error, kRed);
+          set_markup(s->err, f.error.empty() ? "The Audio Kolektyw service is not running." : f.error, kRed);
           gtk_widget_show(s->err);
           return;
         }
@@ -555,7 +555,7 @@ void conf_load(const std::shared_ptr<Conf>& s, const std::string& note) {
         if (!s->w) return;
         conf_buttons(*s);
         if (!f.ok) {
-          set_markup(s->status, f.error.empty() ? "The Virgil service is not running." : f.error, kRed);
+          set_markup(s->status, f.error.empty() ? "The Audio Kolektyw service is not running." : f.error, kRed);
           return;
         }
         GtkTextBuffer* b = gtk_text_view_get_buffer(GTK_TEXT_VIEW(s->view));
@@ -578,7 +578,7 @@ bool conf_confirm_discard(Conf& s, const char* question) {
   gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(d), "Your changes to the text are lost.");
   gtk_dialog_add_buttons(GTK_DIALOG(d), "_Keep editing", GTK_RESPONSE_CANCEL, "_Discard", GTK_RESPONSE_ACCEPT,
                          nullptr);
-  gtk_window_set_title(GTK_WINDOW(d), "Virgil");
+  gtk_window_set_title(GTK_WINDOW(d), "Audio Kolektyw");
   const int r = gtk_dialog_run(GTK_DIALOG(d));
   gtk_widget_destroy(d);
   return r == GTK_RESPONSE_ACCEPT;
@@ -618,7 +618,7 @@ void conf_apply(const std::shared_ptr<Conf>& s) {
                                     "loaded here. Reload it? Your edits here are lost.");
                                 gtk_dialog_add_buttons(GTK_DIALOG(d), "_Keep editing", GTK_RESPONSE_CANCEL, "_Reload",
                                                        GTK_RESPONSE_ACCEPT, nullptr);
-                                gtk_window_set_title(GTK_WINDOW(d), "Virgil");
+                                gtk_window_set_title(GTK_WINDOW(d), "Audio Kolektyw");
                                 const int resp = gtk_dialog_run(GTK_DIALOG(d));
                                 gtk_widget_destroy(d);
                                 if (resp == GTK_RESPONSE_ACCEPT && s->w) conf_load(s, "");
@@ -751,7 +751,7 @@ void show_channel_names(GtkWindow* parent, GdkPixbuf* icon, unsigned port, const
       [port] {
         Fetched f;
         if (!vc::fetch_config(port, &f.second, &f.first) && f.first.empty())
-          f.first = "The Virgil service is not running.";
+          f.first = "The Audio Kolektyw service is not running.";
         return f;
       },
       [parent, icon, port, tx_live, rx_live](const Fetched& f) {
@@ -776,7 +776,7 @@ void show_config_editor(GtkWindow* parent, GdkPixbuf* icon, unsigned port) {
   install_css();
   auto s = std::make_shared<Conf>();
   s->port = port;
-  GtkWidget* w = s->w = new_window(parent, icon, "Virgil configuration", 760, 580);
+  GtkWidget* w = s->w = new_window(parent, icon, "Audio Kolektyw configuration", 760, 580);
   GtkWidget* v = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
   gtk_container_set_border_width(GTK_CONTAINER(v), 14);
   gtk_container_add(GTK_CONTAINER(w), v);

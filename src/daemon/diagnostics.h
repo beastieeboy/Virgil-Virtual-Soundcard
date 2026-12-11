@@ -1,7 +1,7 @@
 // Dropout diagnostics: turns the engine's counters (sampled once a second)
 // into a log of events (late or lost network audio, apps that missed their
 // deadline, a busy computer, clock trouble), per-minute history and hints.
-// Survives engine restarts; shown by the control panel and Virgil Control.
+// Survives engine restarts; shown by the control panel and Audio Kolektyw Controller.
 #pragma once
 
 #include <cstdint>

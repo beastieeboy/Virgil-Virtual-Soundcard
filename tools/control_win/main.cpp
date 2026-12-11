@@ -1,4 +1,4 @@
-// Virgil Control for Windows: tray icon, status window with level meters, a
+// Audio Kolektyw Controller for Windows: tray icon, status window with level meters, a
 // settings dialog, and the Dropouts and diagnostics, Channel names and Edit
 // configuration windows. It talks to virgild over its local control API
 // (127.0.0.1:8480) and starts a portable virgild next to it if no service runs.
@@ -445,8 +445,8 @@ void paint(HWND hwnd) {
   hline(0, W, kHeader - 0.5f, kLine);
   if (g_logo) g_rt->DrawBitmap(g_logo, D2D1::RectF(kPad, 16, kPad + 44, 60));
   const float tx = kPad + 58;
-  text(widen(s.reachable ? s.name : "Virgil"), g_f_title, D2D1::RectF(tx, 14, W / 2 + 60, 38), kText);
-  std::wstring sub = L"Virtual Interface Routing Gateway for Inferno-based Low-latency audio";
+  text(widen(s.reachable ? s.name : "Audio Kolektyw"), g_f_title, D2D1::RectF(tx, 14, W / 2 + 60, 38), kText);
+  std::wstring sub = L"Audio Kolektyw Controller · virtual soundcard for Dante networks";
   if (s.reachable && !s.address.empty())
     sub = widen(s.address) + fmt(L"   \u00b7   %.1f kHz   \u00b7   %u out / %u in   \u00b7   %.1f ms", s.rate / 1000.0,
                                  s.tx, s.rx, s.latency_us / 1000.0);
@@ -464,7 +464,7 @@ void paint(HWND hwnd) {
   g_buttons.assign(6, Button());
 
   if (!s.reachable) {
-    text(L"The Virgil service is not running.", g_f_big, D2D1::RectF(0, kHeader + 70, W, kHeader + 100), kText);
+    text(L"The Audio Kolektyw service is not running.", g_f_big, D2D1::RectF(0, kHeader + 70, W, kHeader + 100), kText);
     text(L"It normally starts with Windows. Start it now, or check the log for errors.", g_f_sub_c,
          D2D1::RectF(0, kHeader + 100, W, kHeader + 120), kMuted);
     Button& b = g_buttons[0];
@@ -474,12 +474,12 @@ void paint(HWND hwnd) {
     b.r = D2D1::RectF(W / 2 - 70, kHeader + 140, W / 2 + 70, kHeader + 172);
     draw_button(b);
   } else if (s.state == "stopped") {
-    text(L"Virgil is stopped.", g_f_big, D2D1::RectF(0, kHeader + 70, W, kHeader + 100), kText);
+    text(L"Audio Kolektyw is stopped.", g_f_big, D2D1::RectF(0, kHeader + 70, W, kHeader + 100), kText);
     text(L"It is off the Dante network, its ports are free and apps cannot use the soundcard.", g_f_sub_c,
          D2D1::RectF(0, kHeader + 100, W, kHeader + 120), kMuted);
     Button& b = g_buttons[0];
     b.id = ID_START;
-    b.label = button_label(ID_START, L"Start Virgil");
+    b.label = button_label(ID_START, L"Start Audio Kolektyw");
     b.primary = true;
     b.r = D2D1::RectF(W / 2 - 70, kHeader + 140, W / 2 + 70, kHeader + 172);
     draw_button(b);
@@ -553,7 +553,7 @@ void paint(HWND hwnd) {
   if (s.reachable) {
     // Version, and how many dropouts the last hour had (details: Dropouts).
     const unsigned long long n = s.dropouts_last_hour;
-    text(L"Virgil " + widen(s.version) + L"   \u00b7   " +
+    text(L"Audio Kolektyw " + widen(s.version) + L"   \u00b7   " +
              (n ? fmt(L"%llu dropout%s in the last hour", n, n == 1 ? L"" : L"s") : std::wstring(L"no dropouts")),
          g_f_sub, D2D1::RectF(kPad, H - kFooter / 2 - 4, text_r, H - 8), n ? kWarn : kDim);
   }
@@ -584,7 +584,7 @@ void start_portable_daemon() {
 bool service_installed() {
   SC_HANDLE m = OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT);
   if (!m) return false;
-  SC_HANDLE s = OpenServiceW(m, L"Virgil", SERVICE_QUERY_STATUS);
+  SC_HANDLE s = OpenServiceW(m, L"AudioKolektyw", SERVICE_QUERY_STATUS);
   const bool ok = s != nullptr;
   if (s) CloseServiceHandle(s);
   CloseServiceHandle(m);
@@ -594,11 +594,11 @@ bool service_installed() {
 void start_service() {
   if (service_installed()) {
     // Starting a service needs administrator rights: ask through UAC.
-    ShellExecuteW(g_hwnd, L"runas", L"sc.exe", L"start Virgil", nullptr, SW_HIDE);
+    ShellExecuteW(g_hwnd, L"runas", L"sc.exe", L"start Audio Kolektyw", nullptr, SW_HIDE);
   } else if (file_exists(exe_dir() + L"\\virgild.exe")) {
     start_portable_daemon();
   } else {
-    MessageBoxW(g_hwnd, L"virgild is not installed. Reinstall Virgil.", L"Virgil", MB_ICONWARNING);
+    MessageBoxW(g_hwnd, L"virgild is not installed. Reinstall Audio Kolektyw.", L"Audio Kolektyw", MB_ICONWARNING);
   }
 }
 
@@ -644,7 +644,7 @@ bool run_job(int id, JobKind kind, const vc::SettingsForm& form = vc::SettingsFo
 
 // The service's error message from a failed request.
 std::wstring request_error(const vc::HttpResult& r) {
-  if (!r.status) return L"Could not reach the Virgil service.";
+  if (!r.status) return L"Could not reach the Audio Kolektyw service.";
   vc::Json j;
   std::string err = "HTTP " + std::to_string(r.status);
   if (vc::parse_json(r.body, &j)) err = j["error"].str(err);
@@ -674,7 +674,7 @@ std::wstring log_path() {
   }
   wchar_t pd[MAX_PATH];
   if (SUCCEEDED(SHGetFolderPathW(nullptr, CSIDL_COMMON_APPDATA, nullptr, 0, pd)))
-    return std::wstring(pd) + L"\\Virgil\\virgild.log";
+    return std::wstring(pd) + L"\\AudioKolektyw\\virgild.log";
   return exe_dir() + L"\\virgild.log";
 }
 
@@ -684,7 +684,7 @@ const wchar_t* kRunKey = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 bool autostart_enabled() {
   wchar_t buf[1024];
   DWORD n = sizeof buf;
-  return RegGetValueW(HKEY_CURRENT_USER, kRunKey, L"Virgil Control", RRF_RT_REG_SZ, nullptr, buf, &n) ==
+  return RegGetValueW(HKEY_CURRENT_USER, kRunKey, L"Audio Kolektyw Controller", RRF_RT_REG_SZ, nullptr, buf, &n) ==
          ERROR_SUCCESS;
 }
 void set_autostart(bool on) {
@@ -694,17 +694,17 @@ void set_autostart(bool on) {
     wchar_t exe[MAX_PATH];
     GetModuleFileNameW(nullptr, exe, MAX_PATH);
     const std::wstring v = L"\"" + std::wstring(exe) + L"\" --tray";
-    RegSetValueExW(k, L"Virgil Control", 0, REG_SZ, reinterpret_cast<const BYTE*>(v.c_str()),
+    RegSetValueExW(k, L"Audio Kolektyw Controller", 0, REG_SZ, reinterpret_cast<const BYTE*>(v.c_str()),
                    DWORD((v.size() + 1) * sizeof(wchar_t)));
   } else {
-    RegDeleteValueW(k, L"Virgil Control");
+    RegDeleteValueW(k, L"Audio Kolektyw Controller");
   }
   RegCloseKey(k);
 }
 // First run: start with Windows by default (the tray icon is the app).
 void first_run_defaults() {
   HKEY k;
-  if (RegCreateKeyExW(HKEY_CURRENT_USER, L"Software\\Virgil", 0, nullptr, 0, KEY_READ | KEY_WRITE, nullptr, &k,
+  if (RegCreateKeyExW(HKEY_CURRENT_USER, L"Software\\AudioKolektyw", 0, nullptr, 0, KEY_READ | KEY_WRITE, nullptr, &k,
                       nullptr) != ERROR_SUCCESS)
     return;
   DWORD v = 0, n = sizeof v;
@@ -727,7 +727,7 @@ void tray_add() {
   nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
   nid.uCallbackMessage = WM_APP_TRAY;
   nid.hIcon = g_icon_small;  // loaded once in wWinMain; re-adding after TaskbarCreated reuses it
-  wcsncpy(nid.szTip, g_tip.empty() ? L"Virgil" : g_tip.c_str(), 127);
+  wcsncpy(nid.szTip, g_tip.empty() ? L"Audio Kolektyw" : g_tip.c_str(), 127);
   Shell_NotifyIconW(NIM_ADD, &nid);
 }
 void tray_remove() {
@@ -770,7 +770,7 @@ void hide_window() {
   g_visible = false;
   if (!g_told_about_tray) {
     g_told_about_tray = true;
-    tray_balloon(L"Virgil is still running", L"Virgil Control stays in the notification area. Right-click the icon for options.", false);
+    tray_balloon(L"Audio Kolektyw is still running", L"Audio Kolektyw Controller stays in the notification area. Right-click the icon for options.", false);
   }
 }
 
@@ -782,27 +782,27 @@ void tray_menu() {
   }
   HMENU m = CreatePopupMenu();
   const ClockView cv = clock_view(s);
-  AppendMenuW(m, MF_STRING | MF_GRAYED, 0, (widen(s.reachable ? s.name : "Virgil") + L":  " + cv.line1).c_str());
+  AppendMenuW(m, MF_STRING | MF_GRAYED, 0, (widen(s.reachable ? s.name : "Audio Kolektyw") + L":  " + cv.line1).c_str());
   AppendMenuW(m, MF_SEPARATOR, 0, nullptr);
-  AppendMenuW(m, MF_STRING, ID_OPEN, L"Open Virgil Control");
+  AppendMenuW(m, MF_STRING, ID_OPEN, L"Open Audio Kolektyw Controller");
   const bool stopped = s.reachable && s.state == "stopped";
   const UINT req = busy() ? MF_GRAYED : 0;
   AppendMenuW(m, MF_STRING | (s.reachable && (!busy() || g_settings_dlg) ? 0 : MF_GRAYED), ID_SETTINGS,
               L"Settings\u2026");
   AppendMenuW(m, MF_STRING, ID_DESKTOP, L"Desktop audio\u2026");
-  // Like the web panel: nothing to restart while Virgil is stopped.
+  // Like the web panel: nothing to restart while Audio Kolektyw is stopped.
   AppendMenuW(m, MF_STRING | req | (stopped ? MF_GRAYED : 0), ID_RESTART,
-              s.reachable ? L"Restart audio engine" : L"Start Virgil service");
+              s.reachable ? L"Restart audio engine" : L"Start Audio Kolektyw service");
   if (s.reachable)
-    AppendMenuW(m, MF_STRING | req, stopped ? ID_START : ID_STOP, stopped ? L"Start Virgil" : L"Stop Virgil");
+    AppendMenuW(m, MF_STRING | req, stopped ? ID_START : ID_STOP, stopped ? L"Start Audio Kolektyw" : L"Stop Audio Kolektyw");
   AppendMenuW(m, MF_SEPARATOR, 0, nullptr);
   AppendMenuW(m, MF_STRING | (s.reachable ? 0 : MF_GRAYED), ID_DIAG, L"Dropouts and diagnostics\u2026");
   AppendMenuW(m, MF_STRING | (s.reachable ? 0 : MF_GRAYED), ID_EDITCONF, L"Edit configuration\u2026");
   AppendMenuW(m, MF_STRING, ID_LOG, L"Open log");
   AppendMenuW(m, MF_SEPARATOR, 0, nullptr);
   AppendMenuW(m, MF_STRING | (autostart_enabled() ? MF_CHECKED : 0), ID_AUTOSTART, L"Start with Windows");
-  AppendMenuW(m, MF_STRING, ID_ABOUT, L"About Virgil\u2026");
-  AppendMenuW(m, MF_STRING, ID_QUIT, L"Quit Virgil Control");
+  AppendMenuW(m, MF_STRING, ID_ABOUT, L"About AudioKolektyw\u2026");
+  AppendMenuW(m, MF_STRING, ID_QUIT, L"Quit Audio Kolektyw Controller");
   SetMenuDefaultItem(m, ID_OPEN, FALSE);
   POINT pt;
   GetCursorPos(&pt);
@@ -812,7 +812,7 @@ void tray_menu() {
   DestroyMenu(m);
 }
 
-// Virgil's channels as the service reports them, for the Desktop audio window.
+// Audio Kolektyw's channels as the service reports them, for the Desktop audio window.
 da::ChannelInfo desktop_channels() {
   std::lock_guard<std::mutex> l(g_mutex);
   da::ChannelInfo c;
@@ -848,10 +848,10 @@ void command(int id) {
       asking = true;
       const int answer = MessageBoxW(
           g_hwnd,
-          L"Audio to and from the Dante network stops, Virgil leaves the network (its ports are "
+          L"Audio to and from the Dante network stops, Audio Kolektyw leaves the network (its ports are "
           L"free, e.g. for Dante Virtual Soundcard) and apps cannot use its soundcard until you "
           L"start it again. It stays stopped after a restart of the computer.",
-          L"Stop Virgil?", MB_OKCANCEL | MB_ICONQUESTION | MB_DEFBUTTON2);
+          L"Stop Audio Kolektyw?", MB_OKCANCEL | MB_ICONQUESTION | MB_DEFBUTTON2);
       asking = false;
       if (answer == IDOK) run_job(ID_STOP, JobKind::Stop);
       break;
@@ -867,14 +867,14 @@ void command(int id) {
         ver = g_status.version;
       }
       const std::wstring msg =
-          L"Virgil " + widen(ver) +
-          L"\nVirtual Interface Routing Gateway for Inferno-based Low-latency audio\n\n"
+          L"Audio Kolektyw " + widen(ver) +
+          L"\nAudio Kolektyw Controller, based on Virgil Virtual Soundcard and Inferno\n\n"
           L"Free software under the GNU GPL v3, with no warranty. Network compatibility comes "
           L"from Inferno, an independent open-source project.\n\n"
-          L"Virgil is not affiliated with, authorized or endorsed by Audinate. Dante is a "
+          L"Audio Kolektyw is not affiliated with, authorized or endorsed by Audinate. Dante is a "
           L"registered trademark of Audinate Pty Ltd. ASIO is a trademark and software of "
           L"Steinberg Media Technologies GmbH. See NOTICE.md in the install folder.";
-      MessageBoxW(g_hwnd, msg.c_str(), L"About Virgil", MB_ICONINFORMATION);
+      MessageBoxW(g_hwnd, msg.c_str(), L"About Audio Kolektyw", MB_ICONINFORMATION);
       break;
     }
   }
@@ -885,7 +885,7 @@ void command(int id) {
 std::wstring tray_text(const vc::Status& s) {
   const ClockView cv = clock_view(s);
   const vc::ClockNotice notice = vc::clock_notice(s);
-  std::wstring t = L"Virgil \u2014 " + (notice.show ? widen(notice.title) : cv.line1);
+  std::wstring t = L"Audio Kolektyw \u2014 " + (notice.show ? widen(notice.title) : cv.line1);
   if (s.reachable) {
     unsigned playing = 0;
     for (const auto& c : s.clients) playing += c.active;
@@ -927,7 +927,7 @@ void poll_thread() {
     // Notifications on state changes worth knowing about while hidden.
     if (was_reachable && !s.reachable)
       PostMessageW(g_hwnd, WM_APP_STATUS, 1, 0);
-    // Not when Virgil was stopped on purpose (or is restarting).
+    // Not when Audio Kolektyw was stopped on purpose (or is restarting).
     if (s.reachable && s.state == "running" && was_clock == "ptp-locked" && s.clock != "ptp-locked" && !lost_since)
       lost_since = GetTickCount();
     if (s.state != "running") lost_since = 0;
@@ -1178,7 +1178,7 @@ INT_PTR CALLBACK settings_proc(HWND d, UINT msg, WPARAM wp, LPARAM lp) {
           return TRUE;
         }
         if (!run_job(ID_SETTINGS, JobKind::SaveSettings, f)) {
-          settings_error(d, L"Virgil is busy with another request. Try again in a moment.");
+          settings_error(d, L"Audio Kolektyw is busy with another request. Try again in a moment.");
           return TRUE;
         }
         data->saving = true;
@@ -1462,7 +1462,7 @@ float diag_summary(DiagState& st, ID2D1RenderTarget* rt, float W) {
            : d.headline_severity == vc::Severity::Error ? kBad
                                                         : kWarn;
   } else {
-    head = st.error.empty() ? L"Loading…" : L"No answer from the Virgil service";
+    head = st.error.empty() ? L"Loading…" : L"No answer from the Audio Kolektyw service";
     pill = st.error.empty() ? kMuted : kBad;
   }
   const float pw = text_width(head, st.f_head) + 26;
@@ -1814,7 +1814,7 @@ INT_PTR CALLBACK diag_proc(HWND d, UINT msg, WPARAM wp, LPARAM lp) {
         if (st->status_is_fetch) diag_status(d, L"", kStatusPlain);
         diag_rows(d);
       } else {
-        st->error = r->error.empty() ? "Could not reach the Virgil service." : r->error;
+        st->error = r->error.empty() ? "Could not reach the Audio Kolektyw service." : r->error;
         diag_status(d, L"Not up to date: " + widen(st->error), kStatusError, true);
       }
       const float s = px_scale(d);
@@ -2482,7 +2482,7 @@ INT_PTR CALLBACK conf_proc(HWND d, UINT msg, WPARAM wp, LPARAM lp) {
         }
         case IDC_CF_RELOAD:
           if (conf_modified(d) &&
-              MessageBoxW(d, L"Replace your edits with the configuration as Virgil has it now?", L"Edit configuration",
+              MessageBoxW(d, L"Replace your edits with the configuration as Audio Kolektyw has it now?", L"Edit configuration",
                           MB_OKCANCEL | MB_ICONQUESTION | MB_DEFBUTTON2) != IDOK)
             return TRUE;
           conf_load(d, false);
@@ -2574,16 +2574,16 @@ void job_done(std::unique_ptr<Job> job) {
     case JobKind::Start:
     case JobKind::Restart:
       if (job->r.status != 200) {
-        const wchar_t* what = job->kind == JobKind::Stop    ? L"Could not stop Virgil"
-                              : job->kind == JobKind::Start ? L"Could not start Virgil"
+        const wchar_t* what = job->kind == JobKind::Stop    ? L"Could not stop Audio Kolektyw"
+                              : job->kind == JobKind::Start ? L"Could not start Audio Kolektyw"
                                                             : L"Could not restart the audio engine";
         tray_balloon(what, request_error(job->r), true);
       }
       break;
     case JobKind::LoadSettings:
       if (job->r.status != 200) {
-        MessageBoxW(g_hwnd, L"The Virgil service is not running, so its settings cannot be changed now.",
-                    L"Virgil", MB_ICONINFORMATION);
+        MessageBoxW(g_hwnd, L"The Audio Kolektyw service is not running, so its settings cannot be changed now.",
+                    L"Audio Kolektyw", MB_ICONINFORMATION);
         break;
       }
       // Modal: runs its own message loop until the dialog closes.
@@ -2618,8 +2618,8 @@ LRESULT CALLBACK wnd_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         s = g_status;
       }
       tray_tip(tray_text(s));
-      if (wp == 1) tray_balloon(L"Virgil service stopped", L"Dante audio from this computer has stopped.", true);
-      if (wp == 2) tray_balloon(L"Dante clock lost", L"Virgil is no longer locked to the Dante clock leader.", true);
+      if (wp == 1) tray_balloon(L"Audio Kolektyw service stopped", L"Dante audio from this computer has stopped.", true);
+      if (wp == 2) tray_balloon(L"Dante clock lost", L"Audio Kolektyw is no longer locked to the Dante clock leader.", true);
       if (wp == 3) {
         const vc::ClockNotice n = vc::clock_notice(s);
         if (n.show) {
@@ -2726,7 +2726,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR cmdline, int) {
   if (pp != std::wstring::npos) g_port = unsigned(_wtoi(args.c_str() + pp + 7));
 
   // One instance: a second launch just brings the window up.
-  HANDLE single = CreateMutexW(nullptr, TRUE, L"Local\\VirgilControl");
+  HANDLE single = CreateMutexW(nullptr, TRUE, L"Local\\AudioKolektywController");
   if (GetLastError() == ERROR_ALREADY_EXISTS) {
     if (HWND other = FindWindowW(kWindowClass, nullptr))
       if (!tray_only) PostMessageW(other, WM_APP_SHOW, 0, 0);
@@ -2764,7 +2764,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR cmdline, int) {
   const DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
   RECT r{0, 0, LONG(kW), LONG(window_h())};
   AdjustWindowRectEx(&r, style, FALSE, 0);
-  g_hwnd = CreateWindowExW(0, kWindowClass, L"Virgil", style, CW_USEDEFAULT, CW_USEDEFAULT, r.right - r.left,
+  g_hwnd = CreateWindowExW(0, kWindowClass, L"Audio Kolektyw", style, CW_USEDEFAULT, CW_USEDEFAULT, r.right - r.left,
                            r.bottom - r.top, nullptr, nullptr, inst, nullptr);
   // The size above is in 96-DPI pixels; now that the window has its monitor's
   // DPI (g_dpi, from WM_CREATE), size it for that.
@@ -2785,7 +2785,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR cmdline, int) {
   }
   g_quit = true;
   poller.join();
-  g_desktop->shutdown();  // releases its Virgil playback slot
+  g_desktop->shutdown();  // releases its Audio Kolektyw playback slot
   g_desktop.reset();
   discard_device();
   if (g_icon_small) DestroyIcon(g_icon_small);

@@ -22,7 +22,7 @@
 
 namespace virgil {
 
-const char* const kStockDeviceName = "Virgil";
+const char* const kStockDeviceName = "AudioKolektyw";
 
 static std::string trim(const std::string& s) {
   size_t b = 0, e = s.size();
@@ -41,7 +41,7 @@ static std::string strip_comment(const std::string& line) {
   return line;
 }
 
-// Editors (Virgil Control, Dante Controller renames, Stop/Start) and the
+// Editors (Audio Kolektyw Controller, Dante Controller renames, Stop/Start) and the
 // control panel's save run on different threads: one file write at a time.
 static std::mutex g_file_mutex;
 std::mutex& config_file_mutex() { return g_file_mutex; }
@@ -214,7 +214,7 @@ bool validate_config(Config* c, std::string* error) {
     if (!(std::isalnum(uint8_t(ch)) || ch == '-' || ch == ' ' || ch == '_'))
       return fail("name may only contain letters, digits, spaces, '-' and '_'");
   if (c->tick_us < 125 || c->tick_us > 4000) return fail("tick_us must be between 125 and 4000");
-  // Latency messages in ms, as Virgil Control and the panel show latency.
+  // Latency messages in ms, as Audio Kolektyw Controller and the panel show latency.
   auto ms = [](uint32_t us) {
     char b[32];
     std::snprintf(b, sizeof b, "%g ms", us / 1000.0);
@@ -306,7 +306,7 @@ uint32_t pow2_at_least(uint64_t n, uint32_t floor) {
 
 // Inferno writes received audio at its stamp + the receive latency, so up to
 // that far ahead of the engine reading it, plus however early its sender
-// stamped it: another Virgil stamps its transmit latency ahead, up to
+// stamped it: another Audio Kolektyw stamps its transmit latency ahead, up to
 // kMaxLatencyUs. The engine silences half a ring ahead: the write must stay
 // within half a ring (with a few ticks to spare), or a packet wraps and plays
 // at the wrong time or is counted late.
@@ -426,7 +426,7 @@ static bool replace_file(const std::string& from, const std::string& to) {
 std::string host_device_name() {
   std::string h;
   for (char ch : host_name()) {
-    if (h.size() >= 24) break;
+    if (h.size() >= 17) break;  // "AudioKolektyw-" + 17 = 31, the Dante limit
     h += std::isalnum(uint8_t(ch)) || ch == '-' ? ch : '-';
   }
   while (!h.empty() && h.back() == '-') h.pop_back();
@@ -532,7 +532,7 @@ bool remote_setting_entry(const Config& cfg, int kind, uint32_t value, std::stri
   why->clear();
   Config check = cfg;
   if (kind == kRemoteRxLatencyNs) {
-    // Dante Controller works in ns; Virgil keeps whole us.
+    // Dante Controller works in ns; Audio Kolektyw keeps whole us.
     const uint32_t us = (value + 500) / 1000;
     if (us == cfg.latency_us) return false;
     check.latency_us = us;
@@ -565,7 +565,7 @@ std::string format_config(const Config& c) {
                    (!v.empty() && (v.front() == ' ' || v.back() == ' '));
     return q ? "\"" + v + "\"" : v;
   };
-  o << "# Virgil configuration\n\n[device]\n";
+  o << "# Audio Kolektyw configuration\n\n[device]\n";
   o << "name = " << quoted(c.device_name) << "\n";
   o << "interface = " << quoted(c.interface) << "\n";
   if (!c.shm_name.empty()) o << "shm_name = " << quoted(c.shm_name) << "\n";

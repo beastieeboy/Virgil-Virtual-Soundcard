@@ -5,7 +5,7 @@
 //   one app         a stereo mixdown tap of the app's Core Audio processes
 //                   (its helpers too, e.g. a browser's audio process)
 //   all apps        a stereo global tap of every process except this one and
-//                   those that play on a Virgil device (no echo into Dante)
+//                   those that play on a Audio Kolektyw device (no echo into Dante)
 //   interface inputs  an IOProc on a recording device (an audio interface),
 //                   its input buffers: inputs first.. picked out across them
 //                   (interleaved or not), a small I/O buffer (128 frames
@@ -25,7 +25,7 @@
 // a tap that stays silent while its apps play says so in its status.
 //
 // IOProcs get float32 at the device's nominal rate; the engine's
-// AdaptiveBridge converts to Virgil's rate and follows the drift.
+// AdaptiveBridge converts to Audio Kolektyw's rate and follows the drift.
 #import <AppKit/AppKit.h>
 #include <CoreAudio/CoreAudio.h>
 #include <CoreAudio/HostTime.h>
@@ -87,22 +87,22 @@ namespace {
 
 constexpr AudioObjectPropertyElement kMain = 0;  // kAudioObjectPropertyElementMain (macOS 12+)
 constexpr size_t kChunk = 1024;                  // frames per engine call
-const char* const kOwnPrefix = "org.virgil.control.desktop-audio.";  // our aggregates' UIDs
+const char* const kOwnPrefix = "pl.audiokolektyw.control.desktop-audio.";  // our aggregates' UIDs
 const char* const kNeedsTaps = "Capturing other apps' audio needs macOS 14.2 or later";
 const char* const kNeedsTapsDevice = "Capturing an output device needs macOS 14.2 or later";
 const char* const kPermission =
-    "Virgil Control may not be allowed to record audio: see System Settings › Privacy & Security › "
+    "Audio Kolektyw Controller may not be allowed to record audio: see System Settings › Privacy & Security › "
     "Screen & System Audio Recording";
 const char* const kSilentNote =
-    "Silent while the app plays: allow Virgil Control in System Settings › Privacy & Security › "
+    "Silent while the app plays: allow Audio Kolektyw Controller in System Settings › Privacy & Security › "
     "Screen & System Audio Recording (System Audio Recording Only), then turn the source off and on";
 
 const char* const kMicDenied =
-    "Virgil Control may not use audio inputs: allow it in System Settings › Privacy & Security › Microphone, "
+    "Audio Kolektyw Controller may not use audio inputs: allow it in System Settings › Privacy & Security › Microphone, "
     "then turn the source off and on";
 const char* const kMicAsking = "Waiting for permission to use audio inputs: answer the macOS dialog";
 const char* const kMicSilent =
-    "Silent: Virgil Control may not be allowed to use audio inputs (System Settings › Privacy & Security › "
+    "Silent: Audio Kolektyw Controller may not be allowed to use audio inputs (System Settings › Privacy & Security › "
     "Microphone)";
 constexpr UInt32 kLowLatencyFrames = 128;  // I/O buffer asked for interface inputs / outputs
 
@@ -796,7 +796,7 @@ OSStatus create_tap(TapKind kind, const std::vector<AudioObjectID>& procs, const
     else if (kind == kAppsTap) d = [[CATapDescription alloc] initStereoMixdownOfProcesses:list];
     else d = [[CATapDescription alloc] initStereoGlobalTapButExcludeProcesses:list];
     if (!d) return kAudioHardwareUnspecifiedError;
-    d.name = @"Virgil desktop audio";
+    d.name = @"Audio Kolektyw desktop audio";
     // Only this process sees it (property `privateTap`, Swift `isPrivate`).
     if ([d respondsToSelector:@selector(setPrivateTap:)]) [d setValue:@YES forKey:@"privateTap"];
     d.muteBehavior = CATapUnmuted;  // the user still hears it
@@ -850,7 +850,7 @@ class TapStream : public CaStream {
         NSString* main_uid = ns(main.uid);
         NSString* uid = [NSString stringWithFormat:@"%s%@", kOwnPrefix, [[NSUUID UUID] UUIDString]];
         NSDictionary* desc = @{
-          @kAudioAggregateDeviceNameKey : @"Virgil desktop audio",
+          @kAudioAggregateDeviceNameKey : @"Audio Kolektyw desktop audio",
           @kAudioAggregateDeviceUIDKey : uid,
           @kAudioAggregateDeviceMainSubDeviceKey : main_uid,
           @kAudioAggregateDeviceIsPrivateKey : @YES,
@@ -1134,7 +1134,7 @@ class CoreAudioBackend : public Backend {
       std::string key;
       pid_t pid = 0;
       if (all) {
-        // Everything but this process and what plays on a Virgil device (it
+        // Everything but this process and what plays on a Audio Kolektyw device (it
         // would go back into Dante).
         std::vector<AudioObjectID> virgil;
         for (const OutDev& d : list_outputs())

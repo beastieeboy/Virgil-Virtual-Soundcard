@@ -1,4 +1,4 @@
-// The Desktop audio window of Virgil Control for macOS (AppKit), the same as
+// The Desktop audio window of Audio Kolektyw Controller for macOS (AppKit), the same as
 // the Windows and Linux ones: master switch, sources with level meters, the
 // receive-channel output, status. Main thread only.
 #pragma once
@@ -11,7 +11,7 @@
 
 namespace damac {
 
-// Virgil's channels as the control API reports them (used while desktop
+// Audio Kolektyw's channels as the control API reports them (used while desktop
 // audio itself is not connected).
 struct ChannelInfo {
   unsigned tx = 0, rx = 0;

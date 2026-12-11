@@ -1,4 +1,4 @@
-// Virgil Control (macOS, Linux): the status window, drawn the same way as the
+// Audio Kolektyw Controller (macOS, Linux): the status window, drawn the same way as the
 // Windows app (header, stacked meter bridge, footer with buttons) through a
 // small Canvas interface that each platform implements (Cairo, CoreGraphics).
 #pragma once
@@ -21,9 +21,10 @@ enum class Align { Left, Center, Right };
 
 // Colours as 0xRRGGBB.
 namespace color {
-constexpr unsigned kBg = 0x15171A, kPanel = 0x1B1E22, kLine = 0x2A2E34, kText = 0xE9E5DD, kMuted = 0x8C9097,
-                   kDim = 0x5C6168, kEmber = 0xE07A2E, kOk = 0x6DB476, kWarn = 0xD9A93F, kBad = 0xD2553F,
-                   kSegOff = 0x23272C;
+// Audio Kolektyw neon palette: deep navy glass, cyan / violet / magenta lights.
+constexpr unsigned kBg = 0x0B0B18, kPanel = 0x121329, kLine = 0x262850, kText = 0xEEF0FF, kMuted = 0x9096B8,
+                   kDim = 0x5A5F84, kEmber = 0x8C52FF, kOk = 0x2EF2A0, kWarn = 0xFFC23D, kBad = 0xFF2E6E,
+                   kSegOff = 0x1A1C38, kCyan = 0x00E5FF, kMagenta = 0xFF2EBE;
 }
 
 class Canvas {

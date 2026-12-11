@@ -29,18 +29,18 @@
 namespace damac {
 
 const char* const kHelpText =
-    "Desktop audio sends sound from the apps on this Mac to Virgil's Dante transmit channels, with no driver "
-    "and no extra software. Capturing needs macOS 14.2 or later; the first time, macOS asks whether Virgil "
+    "Desktop audio sends sound from the apps on this Mac to Audio Kolektyw's Dante transmit channels, with no driver "
+    "and no extra software. Capturing needs macOS 14.2 or later; the first time, macOS asks whether Audio Kolektyw "
     "Control may record this computer's audio.\n\n"
     "• Output device: everything that plays on that device (for example the built-in speakers). \"Default\" "
     "follows the output chosen in System Settings › Sound.\n"
     "• App: one app, such as Safari, Music or Spotify, with its helper processes. The list shows the apps "
     "that play sound now; you can also type an app's name.\n"
-    "• All apps except Virgil: every app, without what Virgil Control itself plays and without apps that play "
-    "on Virgil's own device (no echo when you also listen to Dante on this Mac).\n"
+    "• All apps except Audio Kolektyw: every app, without what Audio Kolektyw Controller itself plays and without apps that play "
+    "on Audio Kolektyw's own device (no echo when you also listen to Dante on this Mac).\n"
     "• Audio interface inputs: inputs of an audio interface (or any recording device), one transmit channel "
     "each, with low latency (a few milliseconds). Works on any macOS version; the first time, macOS asks "
-    "whether Virgil Control may use the microphone (that covers every audio input).\n\n"
+    "whether Audio Kolektyw Controller may use the microphone (that covers every audio input).\n\n"
     "Each source goes to a pair of transmit channels (or one, mixed to mono; interface inputs: one each); "
     "sources on the same channels are mixed. Route those channels in Dante Controller like any other.\n\n"
     "Dante receive channels can play on an output device too (a pair, or one on both sides), or on an audio "
@@ -48,14 +48,14 @@ const char* const kHelpText =
     "capture: they would echo back into Dante.\n\n"
     "Captured audio still plays on its own device. To hear it only through Dante, turn that device down or let "
     "those apps play on an output you do not listen to.\n\n"
-    "If a source stays silent while its app plays, allow Virgil Control in System Settings › Privacy & "
+    "If a source stays silent while its app plays, allow Audio Kolektyw Controller in System Settings › Privacy & "
     "Security › Screen & System Audio Recording, then turn the source off and on.\n\n"
-    "The audio is converted to Virgil's sample rate and follows the small difference between the clock of the "
+    "The audio is converted to Audio Kolektyw's sample rate and follows the small difference between the clock of the "
     "Mac's sound hardware and the Dante clock. Captured app and device sound adds roughly 60 ms of latency in "
     "each direction (fine for music, video calls and system sounds); audio interface inputs and outputs add "
     "about 15-25 ms.\n\n"
-    "Desktop audio runs while Virgil Control runs (it can start at login) and pauses while Virgil is stopped. "
-    "Settings are saved in ~/Library/Application Support/Virgil/desktop-audio.conf.";
+    "Desktop audio runs while Audio Kolektyw Controller runs (it can start at login) and pauses while Audio Kolektyw is stopped. "
+    "Settings are saved in ~/Library/Application Support/AudioKolektyw/desktop-audio.conf.";
 
 namespace {
 
@@ -185,7 +185,7 @@ std::string app_name(const std::string& key, const Inventory* inv) {
 std::string source_label(const vc::DesktopAudioSource& s, const Inventory* inv) {
   switch (s.type) {
     case vc::DesktopAudioSource::kApp: return "App: " + app_name(s.app, inv);
-    case vc::DesktopAudioSource::kAllApps: return "All apps except Virgil";
+    case vc::DesktopAudioSource::kAllApps: return "All apps except Audio Kolektyw";
     case vc::DesktopAudioSource::kInput:
       // "Scarlett 18i20 inputs 1-8 → TX 1-8"
       return input_name(s.device, s.name, inv) + (s.inputs == 1 ? " input " : " inputs ") +
@@ -296,11 +296,11 @@ void pin(NSView* child, NSView* parent, CGFloat inset) {
 }
 
 // Stereo pairs from every channel, then single channels (mono). Item id:
-// "<first>:<mono>". A configured choice Virgil does not have (now) is kept.
+// "<first>:<mono>". A configured choice Audio Kolektyw does not have (now) is kept.
 void fill_channels(NSPopUpButton* p, unsigned count, const std::vector<std::string>& names, unsigned first, bool mono) {
   [p removeAllItems];
   const bool known = count > 0;
-  if (!known) count = 128;  // Virgil not reachable: anything goes
+  if (!known) count = 128;  // Audio Kolektyw not reachable: anything goes
   auto name = [&](unsigned ch) -> std::string { return ch >= 1 && ch <= names.size() ? names[ch - 1] : std::string(); };
   auto id_of = [](unsigned f, bool m) { return std::to_string(f) + ":" + (m ? "1" : "0"); };
   bool have = false;
@@ -479,7 +479,7 @@ bool edit_source_dialog(desk::Engine& engine, vc::DesktopAudioSource* src, std::
   s->refresh_target = [[DABlockTarget alloc] init];
   s->refresh = [NSButton buttonWithTitle:@"Refresh" target:s->refresh_target action:@selector(fire:)];
   s->apphint = dim(wrapping("", W - 24));
-  s->all = radio("All apps except Virgil (no echo of what Virgil itself plays)", s->radio_target);
+  s->all = radio("All apps except Audio Kolektyw (no echo of what Audio Kolektyw itself plays)", s->radio_target);
   s->in = radio("Audio interface inputs (one transmit channel each, low latency)", s->radio_target);
   const bool was_input = s->src.type == vc::DesktopAudioSource::kInput;
   s->inp = popup();
@@ -513,7 +513,7 @@ bool edit_source_dialog(desk::Engine& engine, vc::DesktopAudioSource* src, std::
   s->err.textColor = rgb(kRed);
 
   NSGridView* grid = [NSGridView gridViewWithViews:@[
-    @[ label("Virgil transmit channels:"), s->ch ],
+    @[ label("Audio Kolektyw transmit channels:"), s->ch ],
     @[ label("Interface inputs to transmit channel:"), s->inch ],
     @[ label("Gain (dB):"), hstack(@[ s->gain, s->mute ], 12) ],
   ]];
@@ -627,7 +627,7 @@ bool edit_source_dialog(desk::Engine& engine, vc::DesktopAudioSource* src, std::
         continue;
       }
       if (s->chinfo.tx && res.channel + res.inputs - 1 > s->chinfo.tx) {
-        s->err.stringValue = ns("Virgil has " + std::to_string(s->chinfo.tx) + " transmit channels: choose others.");
+        s->err.stringValue = ns("Audio Kolektyw has " + std::to_string(s->chinfo.tx) + " transmit channels: choose others.");
         continue;
       }
     } else {
@@ -869,7 +869,7 @@ void tick() {
   m.last_tick = now;
   const desk::Status st = m.engine->status();
 
-  // Channel names and counts: Virgil's own while connected, else the
+  // Channel names and counts: Audio Kolektyw's own while connected, else the
   // service's report. The popup follows when they change.
   if (now - m.last_channels > 1000000) {
     m.last_channels = now;
@@ -1106,7 +1106,7 @@ void show(desk::Engine& engine, ChannelSource channels) {
   NSStackView* buttons = hstack(@[ m.add, m.edit, m.remove ], 6);
   NSStackView* sv = vstack(@[ scroll, buttons ], 6);
   [scroll.widthAnchor constraintEqualToAnchor:sv.widthAnchor].active = YES;
-  NSBox* sources = group("This Mac’s audio to Virgil’s transmit channels", sv);
+  NSBox* sources = group("This Mac’s audio to Audio Kolektyw’s transmit channels", sv);
 
   // Output.
   m.out_enable = [NSButton checkboxWithTitle:@"Play receive channels on" target:t action:@selector(outChanged:)];

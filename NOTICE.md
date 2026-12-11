@@ -1,5 +1,21 @@
 # Notices
 
+## Audio Kolektyw Controller: a modified version of Virgil
+
+Audio Kolektyw Controller is a modified version of **Virgil Virtual
+Soundcard** (https://github.com/Audbol/Virgil-Virtual-Soundcard), taken from
+the fork https://github.com/Bio00/Virgil-Virtual-Soundcard at release
+0.9.4bio. Changes by Grzegorz Stec (Audio Kolektyw), from 11 December 2026:
+the product, app, Core Audio driver, bundle identifiers, install paths and
+default Dante device name were renamed to Audio Kolektyw, the logo and the
+control panel colours were replaced, and the update check points to
+https://github.com/beastieeboy/Virgil-Virtual-Soundcard. The full history of
+the changes is in that repository's git log.
+
+All copyright of the Virgil and Inferno authors is kept. Like Virgil, Audio
+Kolektyw Controller is licensed under the GNU General Public License version 3
+(`LICENSE`); the source code is at the address above.
+
 ## Independent project
 
 Virgil (Virtual Interface Routing Gateway for Inferno-based Low-latency audio)
@@ -38,12 +54,13 @@ Their use does not imply any affiliation with or endorsement by their owners.
   trademark of Linus Torvalds.
 - All other names are the property of their respective owners.
 
-"Virgil", the Virgil logo (laurel wreath and meter-bar flame) and its artwork
-in `branding/` belong to this project.
+"Virgil" and its original logo (laurel wreath and meter-bar flame) belong to
+the Virgil project. "Audio Kolektyw" and the Audio Kolektyw logo (neon "AK"
+inside a ring of meter lights) in `branding/` belong to Audio Kolektyw.
 
 ## Licences
 
-- **Virgil**: GNU General Public License version 3 (`LICENSE`).
+- **Audio Kolektyw Controller** and **Virgil**: GNU General Public License version 3 (`LICENSE`).
 - **Inferno** (`third_party/inferno/inferno_aoip`): GPLv3-or-later or
   AGPLv3-or-later, used here under the GPLv3
   (`third_party/inferno/LICENSE`, `third_party/inferno/LICENSE.GPL`).

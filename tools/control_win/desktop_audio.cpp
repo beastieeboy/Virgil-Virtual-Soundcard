@@ -253,7 +253,7 @@ class Session {
     ln.claimed.store(false, std::memory_order_release);
   }
 
-  // ---- I/O thread: Virgil's media clock (timing as in the ASIO driver) ---------------
+  // ---- I/O thread: Audio Kolektyw's media clock (timing as in the ASIO driver) ---------------
   void io_loop() {
     virgil::set_realtime_priority(0, int64_t(B_) * 1000000000LL / std::max(1u, rate_));
     const uint64_t B = B_;
@@ -326,7 +326,7 @@ class Session {
           sound = true;
         }
       }
-      // "Playing" in Virgil's app list only while there is sound; quiet for
+      // "Playing" in Audio Kolektyw's app list only while there is sound; quiet for
       // 2 s and the daemon just consumes the (silent) ring.
       if (sound) {
         last_sound_ns_ = due;
@@ -409,7 +409,7 @@ class Session {
       return;
     }
     if (src.channel < 1 || src.channel > txch_) {
-      set_text(sh, fmt(L"Virgil has %u transmit channels: choose others", txch_), true);
+      set_text(sh, fmt(L"Audio Kolektyw has %u transmit channels: choose others", txch_), true);
       return;
     }
     if (src.type == vc::DesktopAudioSource::kDevice) device_source(i, src);
@@ -475,10 +475,10 @@ class Session {
     }
   }
 
-  // Inputs past Virgil's last transmit channel (a note for the status).
+  // Inputs past Audio Kolektyw's last transmit channel (a note for the status).
   std::wstring tx_overflow(const vc::DesktopAudioSource& src, unsigned n) const {
     if (src.channel - 1 + n <= txch_) return std::wstring();
-    return fmt(L"; Virgil has %u transmit channels: inputs past it are dropped", txch_);
+    return fmt(L"; Audio Kolektyw has %u transmit channels: inputs past it are dropped", txch_);
   }
 
   // An audio interface's inputs through WASAPI (shared mode, the recording
@@ -572,7 +572,7 @@ class Session {
       if (now >= next_resolve) {
         // Which processes to capture: the app's process-tree roots (again
         // every 2 s: apps start and quit), or our own for "all apps except
-        // Virgil Control", whose output is excluded from the capture.
+        // Audio Kolektyw Controller", whose output is excluded from the capture.
         next_resolve = now + 2000000000LL;
         std::vector<DWORD> pids = all ? std::vector<DWORD>{GetCurrentProcessId()} : wa::root_processes(exe);
         if (pids.size() > kMaxStreamsPerApp) pids.resize(kMaxStreamsPerApp);
@@ -667,8 +667,8 @@ class Session {
     }
     const vc::DesktopAudioOutput& o = cfg_.output;
     if (o.channel < 1 || o.channel > rxch_) {
-      set_text(out_, rxch_ ? fmt(L"Virgil has %u receive channels: choose others", rxch_)
-                           : std::wstring(L"Virgil has no receive channels (Settings)"),
+      set_text(out_, rxch_ ? fmt(L"Audio Kolektyw has %u receive channels: choose others", rxch_)
+                           : std::wstring(L"Audio Kolektyw has no receive channels (Settings)"),
                true);
       return;
     }
@@ -866,12 +866,12 @@ class Session {
       out = false;
     }
     if (in >= 0 && (cfg_.sources[size_t(in)].channel < 1 || cfg_.sources[size_t(in)].channel > txch_)) {
-      set_text(src_[size_t(in)], fmt(L"Virgil has %u transmit channels: choose others", txch_), true);
+      set_text(src_[size_t(in)], fmt(L"Audio Kolektyw has %u transmit channels: choose others", txch_), true);
       in = -1;
     }
     if (out && (o.channel < 1 || o.channel > rxch_)) {
-      set_text(out_, rxch_ ? fmt(L"Virgil has %u receive channels: choose others", rxch_)
-                           : std::wstring(L"Virgil has no receive channels (Settings)"),
+      set_text(out_, rxch_ ? fmt(L"Audio Kolektyw has %u receive channels: choose others", rxch_)
+                           : std::wstring(L"Audio Kolektyw has no receive channels (Settings)"),
                true);
       out = false;
     }
@@ -1095,7 +1095,7 @@ struct Engine::Impl {
           teardown(client);
           client.close();
           publish_layout(client, false);
-          set_phase(Status::kWaiting, L"Virgil stopped or restarted: reconnecting\u2026");
+          set_phase(Status::kWaiting, L"Audio Kolektyw stopped or restarted: reconnecting\u2026");
           retry_at = now + 500000000LL;
           continue;
         }
@@ -1103,7 +1103,7 @@ struct Engine::Impl {
           names_seq = client.names_seq();
           publish_layout(client, true);
         }
-        set_phase(Status::kRunning, fmt(L"On: %u source%ls to Virgil%ls (%ls).", unsigned(cur.sources.size()),
+        set_phase(Status::kRunning, fmt(L"On: %u source%ls to Audio Kolektyw%ls (%ls).", unsigned(cur.sources.size()),
                                         cur.sources.size() == 1 ? L"" : L"s",
                                         cur.output.enabled ? L", receive channels to Windows" : L"",
                                         rate_text(client.sample_rate()).c_str()));
@@ -1113,13 +1113,13 @@ struct Engine::Impl {
       retry_at = now + 1000000000LL;
       if (!client.is_open() && !client.open()) {
         publish_layout(client, false);
-        set_phase(Status::kWaiting, L"Waiting for Virgil: " + widen(client.open_error()));
+        set_phase(Status::kWaiting, L"Waiting for Audio Kolektyw: " + widen(client.open_error()));
         continue;
       }
       if (!client.daemon_alive(500000000LL)) {
         const bool stopped = client.header()->state.load(std::memory_order_acquire) == virgil::kStateStopped;
-        set_phase(Status::kWaiting, stopped ? L"Virgil is stopped. Desktop audio starts again with Virgil."
-                                            : L"Waiting for Virgil: the service is not responding.");
+        set_phase(Status::kWaiting, stopped ? L"Audio Kolektyw is stopped. Desktop audio starts again with AudioKolektyw."
+                                            : L"Waiting for Audio Kolektyw: the service is not responding.");
         // Closed so the next try finds a new soundcard (restart, new layout).
         if (!client.heartbeat_fresh(kStaleNs) || stopped) client.close();
         publish_layout(client, false);
@@ -1128,7 +1128,7 @@ struct Engine::Impl {
       names_seq = client.names_seq();
       publish_layout(client, true);
       if (!cur.sources.empty() && !client.acquire_tx_slot("Desktop audio")) {
-        set_phase(Status::kError, fmt(L"All %u Virgil playback slots are in use: close an app that plays to Virgil.",
+        set_phase(Status::kError, fmt(L"All %u Audio Kolektyw playback slots are in use: close an app that plays to AudioKolektyw.",
                                       virgil::kMaxTxClients));
         client.close();
         retry_at = now + 5000000000LL;
@@ -1202,8 +1202,8 @@ Status Engine::status() {
     // Not running: every source just waits.
     const vc::DesktopAudioSettings& cfg = impl_->changed ? impl_->want : impl_->applied;
     s.sources.assign(cfg.sources.size(), SourceStatus());
-    for (auto& src : s.sources) src.text = cfg.enabled ? L"Waiting for Virgil" : L"Off";
-    s.output.text = cfg.output.enabled && cfg.enabled ? L"Waiting for Virgil" : L"Off";
+    for (auto& src : s.sources) src.text = cfg.enabled ? L"Waiting for Audio Kolektyw" : L"Off";
+    s.output.text = cfg.output.enabled && cfg.enabled ? L"Waiting for Audio Kolektyw" : L"Off";
   }
   return s;
 }
@@ -1213,7 +1213,7 @@ Status Engine::status() {
 std::wstring settings_path() {
   wchar_t dir[MAX_PATH];
   if (FAILED(SHGetFolderPathW(nullptr, CSIDL_APPDATA, nullptr, 0, dir))) return L"desktop-audio.conf";
-  return std::wstring(dir) + L"\\Virgil\\desktop-audio.conf";
+  return std::wstring(dir) + L"\\AudioKolektyw\\desktop-audio.conf";
 }
 
 vc::DesktopAudioSettings load_settings(std::wstring* error) {

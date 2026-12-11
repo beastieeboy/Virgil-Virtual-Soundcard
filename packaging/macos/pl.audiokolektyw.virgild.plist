@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Installed by the Virgil .pkg to /Library/LaunchDaemons. -->
+<!-- Installed by the Audio Kolektyw .pkg to /Library/LaunchDaemons. -->
 <plist version="1.0">
 <dict>
 	<key>Label</key>
-	<string>org.virgil.virgild</string>
+	<string>pl.audiokolektyw.virgild</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>/Library/Application Support/Virgil/virgild</string>
+		<string>/Library/Application Support/AudioKolektyw/virgild</string>
 		<string>-c</string>
-		<string>/Library/Application Support/Virgil/virgil.conf</string>
+		<string>/Library/Application Support/AudioKolektyw/virgil.conf</string>
 		<!-- virgild writes and rotates the log itself (5 MB, one old file
 		     virgild.log.1); StandardErrorPath only catches what is printed
 		     before it opens the file. -->
 		<string>--log</string>
-		<string>/Library/Logs/Virgil/virgild.log</string>
+		<string>/Library/Logs/AudioKolektyw/virgild.log</string>
 	</array>
 	<key>RunAtLoad</key>
 	<true/>
@@ -26,6 +26,6 @@
 	<key>ProcessType</key>
 	<string>Interactive</string>
 	<key>StandardErrorPath</key>
-	<string>/Library/Logs/Virgil/virgild.log</string>
+	<string>/Library/Logs/AudioKolektyw/virgild.log</string>
 </dict>
 </plist>

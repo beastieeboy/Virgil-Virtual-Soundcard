@@ -39,9 +39,9 @@ int64_t wall_ms() {
 std::string default_config_path() {
 #if defined(_WIN32)
   const char* pd = std::getenv("ProgramData");
-  return std::string(pd ? pd : "C:\\ProgramData") + "\\Virgil\\virgil.conf";
+  return std::string(pd ? pd : "C:\\ProgramData") + "\\AudioKolektyw\\virgil.conf";
 #elif defined(__APPLE__)
-  return "/Library/Application Support/Virgil/virgil.conf";
+  return "/Library/Application Support/AudioKolektyw/virgil.conf";
 #else
   return "/etc/virgil/virgil.conf";
 #endif
@@ -132,7 +132,7 @@ HttpResponse ControlServer::handle(const HttpRequest& r) {
       case RemoteAuth::Result::Allowed: break;
       case RemoteAuth::Result::NeedLogin: {
         HttpResponse resp = json_error(401, "log in with the remote access password");
-        resp.extra_headers = "WWW-Authenticate: Basic realm=\"Virgil\", charset=\"UTF-8\"\r\n";
+        resp.extra_headers = "WWW-Authenticate: Basic realm=\"AudioKolektyw\", charset=\"UTF-8\"\r\n";
         return resp;
       }
       case RemoteAuth::Result::LockedOut: {
@@ -340,8 +340,8 @@ HttpResponse ControlServer::interfaces_json() {
 // after the system: versions, setup, dropout events and the recent log.
 HttpResponse ControlServer::diagnostics_report() {
   const int64_t now = wall_ms();
-  std::string r = "Virgil diagnostics report\n=========================\n";
-  r += std::string("Virgil ") + VIRGIL_VERSION + " on ";
+  std::string r = "Audio Kolektyw diagnostics report\n=========================\n";
+  r += std::string("Audio Kolektyw ") + VIRGIL_VERSION + " on ";
 #if defined(_WIN32)
   r += "Windows";
 #elif defined(__APPLE__)
@@ -404,8 +404,8 @@ HttpResponse ControlServer::diagnostics_report() {
   return resp;
 }
 
-// Stop / Start Virgil: kept in the configuration ([device] enabled), so a
-// stopped Virgil stays stopped after a restart of the computer, and applied
+// Stop / Start Audio Kolektyw: kept in the configuration ([device] enabled), so a
+// stopped Audio Kolektyw stays stopped after a restart of the computer, and applied
 // by a reload of the engine.
 HttpResponse ControlServer::set_running(bool on) {
   std::string path;
@@ -437,8 +437,8 @@ HttpResponse ControlServer::set_running(bool on) {
     std::lock_guard<std::mutex> l(ctx_->mutex);
     if (saved) ctx_->run_override = -1;
   }
-  ctx_->diag.note(Diagnostics::Kind::Service, on ? "Virgil was started" : "Virgil was stopped", wall_ms());
-  VIRGIL_LOG_INFO("control: %s", on ? "starting Virgil" : "stopping Virgil");
+  ctx_->diag.note(Diagnostics::Kind::Service, on ? "Audio Kolektyw was started" : "Audio Kolektyw was stopped", wall_ms());
+  VIRGIL_LOG_INFO("control: %s", on ? "starting Audio Kolektyw" : "stopping Audio Kolektyw");
   ctx_->reload = true;
   Json j;
   j.begin_obj().kvb("ok", true).kvb("saved", saved).end_obj();
@@ -531,7 +531,7 @@ HttpResponse ControlServer::save_config(const HttpRequest& r, bool local) {
   const bool enabled = check.enabled;
   {
     std::lock_guard<std::mutex> l(ctx_->mutex);
-    ctx_->run_override = -1;  // the saved file says whether Virgil runs now
+    ctx_->run_override = -1;  // the saved file says whether Audio Kolektyw runs now
     if (enabled) ctx_->status = "restarting";
     else if (ctx_->status != "stopped") ctx_->status = "stopping";
   }

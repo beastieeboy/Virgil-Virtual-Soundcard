@@ -64,7 +64,7 @@ SaveResult save_config_text(unsigned port, const std::string& text, const std::s
 std::string saved_message(const SaveResult& r) {
   const std::string where = r.path.empty() ? "Saved" : "Saved to " + r.path;
   return where + (r.enabled ? ". Audio engine restarting\xE2\x80\xA6"
-                            : ". Virgil is stopped: the settings take effect when it is started.");
+                            : ". Audio Kolektyw is stopped: the settings take effect when it is started.");
 }
 
 // ---- channel names ----------------------------------------------------------------

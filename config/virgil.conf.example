@@ -1,15 +1,15 @@
-# Virgil virtual soundcard configuration -- every option.
-# Copy to /etc/virgil/virgil.conf (Linux), /Library/Application Support/Virgil/virgil.conf
-# (macOS) or %ProgramData%\Virgil\virgil.conf (Windows) and run: virgild -c <file>
+# Audio Kolektyw virtual soundcard configuration -- every option.
+# Copy to /etc/virgil/virgil.conf (Linux), /Library/Application Support/AudioKolektyw/virgil.conf
+# (macOS) or %ProgramData%\AudioKolektyw\virgil.conf (Windows) and run: virgild -c <file>
 #
-# Routing is done in Dante Controller: Virgil appears there as a Dante device
+# Routing is done in Dante Controller: Audio Kolektyw appears there as a Dante device
 # with tx_channels transmit and rx_channels receive channels.
 
 [device]
 # Device name in Dante Controller: 1-31 letters, digits, '-', '_' or spaces.
-# The stock name "Virgil" is replaced by Virgil-<computer name> on first
-# start, so computers running Virgil do not clash in Dante Controller.
-name = Virgil
+# The stock name "AudioKolektyw" is replaced by AudioKolektyw-<computer name> on first
+# start, so computers running Audio Kolektyw do not clash in Dante Controller.
+name = AudioKolektyw
 # NIC on the Dante network: interface name or its IPv4 address.
 # Empty = first active non-loopback interface (e.g. interface = eth0).
 interface =
@@ -31,13 +31,13 @@ latency_us = 4000
 # arrives that early, and some drop it.
 tx_latency_us = 4000
 # Engine tick: how often the daemon moves audio between apps and the
-# network (125-4000 us; Virgil Control offers 1000 and 500). Smaller = lower
+# network (125-4000 us; Audio Kolektyw Controller offers 1000 and 500). Smaller = lower
 # latency, more CPU.
 tick_us = 1000
 # Playback safety margin for drivers (0 = two ticks).
 tx_lead_us = 0
 # Low transmit latency (experimental, see README "Low transmit latency"):
-# the largest packet Virgil sends, 2-32 frames (0 = 32 with the classic send
+# the largest packet Audio Kolektyw sends, 2-32 frames (0 = 32 with the classic send
 # delay). With it set, the send delay is one tick + one packet + 0.25 ms.
 #tx_packet_frames = 16
 # Room for the sending thread to wake late (us, 100-10000): the smallest
@@ -63,11 +63,11 @@ clock = ptp
 # Virtual Soundcard) already uses them, then 24440-24443; standard; or the
 # first of four ports to use. Dante Controller finds them either way.
 ports = auto
-# Dante process id (0-65535): the last part of Virgil's Dante device id, which
+# Dante process id (0-65535): the last part of Audio Kolektyw's Dante device id, which
 # is the network adapter's MAC address plus this number. Keep it away from 0:
 # Dante software on this computer (Dante Controller, Dante Virtual Soundcard)
 # uses MAC + 0 for itself, and with the same id Dante Controller on this
-# computer does not see Virgil. Two Virgils on one computer need different ones.
+# computer does not see AudioKolektyw. Two Audio Kolektyw installs on one computer need different ones.
 #process_id = 86
 # Web control panel port (0 = off). Only this computer can reach it unless
 # remote_access is on.
@@ -78,12 +78,12 @@ control_port = 8480
 # Only this computer can change these two settings.
 remote_access = false
 #remote_password = choose-a-password
-# false = stopped: Virgil leaves the Dante network (no Dante device, no
+# false = stopped: Audio Kolektyw leaves the Dante network (no Dante device, no
 # network ports in use) until started again; the service keeps running.
-# Stop / Start in Virgil Control set this.
+# Stop / Start in Audio Kolektyw Controller set this.
 enabled = true
 # macOS: keep awdl0 (AirDrop, AirPlay to nearby devices, Sidecar,
-# Universal Control) off while Virgil runs; turned back on when it stops.
+# Universal Control) off while Audio Kolektyw runs; turned back on when it stops.
 # Steadier Dante threads at low latency where many Apple devices are around.
 #pause_awdl = false
 # Below 2 ms receive latency ask transmitters for shorter packets.
@@ -110,12 +110,12 @@ enabled = true
 [ptp]
 # PTPv1 subdomain Dante uses.
 subdomain = _DFLT
-# Become the clock leader when no other device provides a clock (e.g. Virgil
+# Become the clock leader when no other device provides a clock (e.g. Audio Kolektyw
 # is the only Dante device); "Become clock leader when no Dante device
-# provides one" in Virgil Control. Real Dante hardware normally wins the
+# provides one" in Audio Kolektyw Controller. Real Dante hardware normally wins the
 # election.
 master_capable = false
 # Wi-Fi network: filter the clock for Wi-Fi's jitter (over 4 s instead of
 # 1 s, realigning only for errors above 10 ms). Steadier over Wi-Fi, slower
-# to show as locked. "Wi-Fi network" in Virgil Control.
+# to show as locked. "Wi-Fi network" in Audio Kolektyw Controller.
 # wifi = false

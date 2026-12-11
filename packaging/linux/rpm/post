@@ -2,9 +2,9 @@
 if ! getent passwd virgil >/dev/null 2>&1; then
 	nologin=$(command -v nologin 2>/dev/null || echo /bin/false)
 	useradd --system --user-group --home-dir /var/lib/virgil --no-create-home \
-		--shell "$nologin" --comment "Virgil virtual soundcard" virgil >/dev/null 2>&1 || true
+		--shell "$nologin" --comment "Audio Kolektyw virtual soundcard" virgil >/dev/null 2>&1 || true
 fi
-# The configuration is not a packaged (%config) file: Virgil itself rewrites
+# The configuration is not a packaged (%config) file: Audio Kolektyw itself rewrites
 # it, so it is created from the shipped default only when missing. Upgrades
 # from packages that still owned it are finished in %posttrans.
 mkdir -p /etc/virgil

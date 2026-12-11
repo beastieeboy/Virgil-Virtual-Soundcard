@@ -1,7 +1,7 @@
 #!/bin/sh
 # Cross-build the Windows installer from Linux (MinGW-w64 + NSIS).
 #   ASIO_SDK_DIR=/path/to/asiosdk packaging/windows/build-installer.sh
-# The ASIO SDK is Steinberg's and is not redistributed with Virgil; download it
+# The ASIO SDK is Steinberg's and is not redistributed with Audio Kolektyw; download it
 # from https://www.steinberg.net/asiosdk.
 set -eu
 cd "$(dirname "$0")/../.."
@@ -17,15 +17,15 @@ cp build-win-release/virgild.exe build-win-release/virgil-latency-probe.exe \
 	build-win-release/drivers/asio/VirgilAsio.dll "$bin/"
 x86_64-w64-mingw32-strip "$bin"/*.exe "$bin"/*.dll
 makensis -V2 -DVERSION="$version" -DBIN_DIR="$PWD/$bin" -DSRC_DIR="$PWD" \
-	-DOUT_FILE="$PWD/dist/Virgil-$version-win64-setup.exe" packaging/windows/virgil.nsi
+	-DOUT_FILE="$PWD/dist/AudioKolektyw-$version-win64-setup.exe" packaging/windows/virgil.nsi
 
 # Portable zip: unzip, register the ASIO driver, double-click virgil-control.exe.
-port="build-win-release/Virgil-$version-windows-x64"
+port="build-win-release/AudioKolektyw-$version-windows-x64"
 rm -rf "$port" && mkdir -p "$port"
 cp "$bin"/virgild.exe "$bin"/virgil-control.exe "$bin"/virgil-latency-probe.exe "$bin"/desktop-audio-probe.exe \
 	"$bin"/VirgilAsio.dll "$port/"
 cp packaging/virgil.conf "$port/virgil.conf"
 cp README.md LICENSE NOTICE.md config/virgil.conf.example packaging/portable/windows/* "$port/"
-(cd build-win-release && rm -f "../dist/Virgil-$version-windows-x64-portable.zip" &&
-	zip -qr "../dist/Virgil-$version-windows-x64-portable.zip" "Virgil-$version-windows-x64")
-ls -l dist/Virgil-*-setup.exe dist/Virgil-*-portable.zip
+(cd build-win-release && rm -f "../dist/AudioKolektyw-$version-windows-x64-portable.zip" &&
+	zip -qr "../dist/AudioKolektyw-$version-windows-x64-portable.zip" "AudioKolektyw-$version-windows-x64")
+ls -l dist/AudioKolektyw-*-setup.exe dist/AudioKolektyw-*-portable.zip

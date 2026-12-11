@@ -10,7 +10,7 @@
 namespace dagtk {
 
 const char* const kHelpText =
-    "Desktop audio sends sound from the programs on this computer to Virgil's Dante transmit channels, with no "
+    "Desktop audio sends sound from the programs on this computer to Audio Kolektyw's Dante transmit channels, with no "
     "driver and no extra software. It works with PulseAudio and with PipeWire (pipewire-pulse), the sound "
     "systems of current Linux desktops.\n\n"
     "• Output device: everything that plays on that device (for example your speakers), captured like a "
@@ -18,7 +18,7 @@ const char* const kHelpText =
     "• App: one program, such as Firefox or Spotify, with every sound stream it opens. The list shows the "
     "apps that have a stream open now; you can also type a name (as the sound settings show it) or the "
     "program's file name.\n"
-    "• All apps except Virgil: every app's streams, without what Virgil Control itself plays (no echo when "
+    "• All apps except Audio Kolektyw: every app's streams, without what Audio Kolektyw Controller itself plays (no echo when "
     "you also listen to Dante on this computer).\n"
     "• Audio interface inputs: inputs of an audio interface (or any recording device), one transmit channel "
     "each, with low latency (a few milliseconds). With PipeWire, choose the interface's \"Pro Audio\" profile "
@@ -31,11 +31,11 @@ const char* const kHelpText =
     "Captured audio still plays on its own device. To hear it only through Dante, let those apps play on an "
     "output you do not listen to, for example a virtual one made with:\n"
     "    pactl load-module module-null-sink sink_name=dante sink_properties=device.description=Dante\n\n"
-    "The audio is converted to Virgil's sample rate and follows the small difference between the clock of the "
+    "The audio is converted to Audio Kolektyw's sample rate and follows the small difference between the clock of the "
     "computer's sound hardware and the Dante clock. Captured app and device sound adds roughly 60 ms of latency "
     "in each direction (fine for music, video calls and system sounds); audio interface inputs and outputs "
     "add about 15-25 ms.\n\n"
-    "Desktop audio runs while Virgil Control runs (it starts at login) and pauses while Virgil is stopped. "
+    "Desktop audio runs while Audio Kolektyw Controller runs (it starts at login) and pauses while Audio Kolektyw is stopped. "
     "Settings are saved in ~/.config/virgil/desktop-audio.conf.";
 
 namespace {
@@ -130,7 +130,7 @@ std::string app_name(const std::string& id, const Inventory* inv) {
 std::string source_label(const vc::DesktopAudioSource& s, const Inventory* inv) {
   switch (s.type) {
     case vc::DesktopAudioSource::kApp: return "App: " + app_name(s.app, inv);
-    case vc::DesktopAudioSource::kAllApps: return "All apps except Virgil";
+    case vc::DesktopAudioSource::kAllApps: return "All apps except Audio Kolektyw";
     case vc::DesktopAudioSource::kInput:
       // "Scarlett 18i20 inputs 1-8 → TX 1-8"
       return input_name(s.device, s.name, inv) + (s.inputs == 1 ? " input " : " inputs ") +
@@ -148,12 +148,12 @@ std::string channels_short(unsigned first, bool mono) {
 }
 
 // Stereo pairs from every channel, then single channels (mono). Item id:
-// "<first>:<mono>". A configured choice Virgil does not have (now) is kept.
+// "<first>:<mono>". A configured choice Audio Kolektyw does not have (now) is kept.
 void fill_channels(GtkComboBoxText* combo, unsigned count, const std::vector<std::string>& names, unsigned first,
                    bool mono) {
   gtk_combo_box_text_remove_all(combo);
   const bool known = count > 0;
-  if (!known) count = 128;  // Virgil not reachable: anything goes
+  if (!known) count = 128;  // Audio Kolektyw not reachable: anything goes
   auto name = [&](unsigned ch) -> std::string { return ch >= 1 && ch <= names.size() ? names[ch - 1] : std::string(); };
   std::string sel;
   auto add = [&](unsigned f, bool m, const std::string& extra) {
@@ -390,7 +390,7 @@ bool edit_source_dialog(GtkWindow* parent, desk::Engine& engine, vc::DesktopAudi
   gtk_grid_attach(GTK_GRID(grid), s->apphint, 0, row++, 3, 1);
 
   s->all = gtk_radio_button_new_with_label_from_widget(GTK_RADIO_BUTTON(s->dev),
-                                                       "All apps except Virgil (no echo of what Virgil itself plays)");
+                                                       "All apps except Audio Kolektyw (no echo of what Audio Kolektyw itself plays)");
   gtk_widget_set_margin_top(s->all, 6);
   gtk_grid_attach(GTK_GRID(grid), s->all, 0, row++, 3, 1);
 
@@ -420,7 +420,7 @@ bool edit_source_dialog(GtkWindow* parent, desk::Engine& engine, vc::DesktopAudi
   gtk_grid_attach(GTK_GRID(grid), inbox, 0, row++, 3, 1);
 
   s->chinfo = ch;
-  s->chl = hlabel("Virgil transmit channels:");
+  s->chl = hlabel("Audio Kolektyw transmit channels:");
   gtk_widget_set_margin_top(s->chl, 10);
   gtk_grid_attach(GTK_GRID(grid), s->chl, 0, row, 1, 1);
   s->ch = gtk_combo_box_text_new();
@@ -539,7 +539,7 @@ bool edit_source_dialog(GtkWindow* parent, desk::Engine& engine, vc::DesktopAudi
         continue;
       }
       if (s->chinfo.tx && r.channel + r.inputs - 1 > s->chinfo.tx) {
-        set_markup(s->err, "Virgil has " + std::to_string(s->chinfo.tx) + " transmit channels: choose others.",
+        set_markup(s->err, "Audio Kolektyw has " + std::to_string(s->chinfo.tx) + " transmit channels: choose others.",
                    kRed);
         continue;
       }
@@ -779,7 +779,7 @@ gboolean tick(gpointer) {
   m.last_tick = now;
   const desk::Status st = m.engine->status();
 
-  // Channel names and counts: Virgil's own while connected, else the
+  // Channel names and counts: Audio Kolektyw's own while connected, else the
   // service's report. Combos follow when they change.
   if (now - m.last_channels > 1000000) {
     m.last_channels = now;
@@ -947,7 +947,7 @@ void show(GtkWindow* parent, GdkPixbuf* icon, desk::Engine& engine, ChannelSourc
   m.remove = gtk_button_new_with_mnemonic("_Remove");
   for (GtkWidget* b : {m.add, m.edit, m.remove}) gtk_box_pack_start(GTK_BOX(bb), b, FALSE, FALSE, 0);
   gtk_box_pack_start(GTK_BOX(sv), bb, FALSE, FALSE, 0);
-  gtk_box_pack_start(GTK_BOX(v), frame("This computer’s audio to Virgil’s transmit channels", sv), TRUE, TRUE, 0);
+  gtk_box_pack_start(GTK_BOX(v), frame("This computer’s audio to Audio Kolektyw’s transmit channels", sv), TRUE, TRUE, 0);
 
   // Output.
   GtkWidget* og = gtk_grid_new();

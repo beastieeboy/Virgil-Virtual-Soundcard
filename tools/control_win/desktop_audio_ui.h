@@ -1,4 +1,4 @@
-// The Desktop audio window of Virgil Control (Windows): master switch,
+// The Desktop audio window of Audio Kolektyw Controller (Windows): master switch,
 // sources with level meters, the receive-channel output, status.
 #pragma once
 
@@ -14,7 +14,7 @@
 
 namespace da {
 
-// Virgil's channels as the control API reports them (used while desktop
+// Audio Kolektyw's channels as the control API reports them (used while desktop
 // audio itself is not connected).
 struct ChannelInfo {
   unsigned tx = 0, rx = 0;

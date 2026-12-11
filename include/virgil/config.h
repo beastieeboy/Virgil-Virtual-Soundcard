@@ -21,7 +21,7 @@ constexpr uint32_t kDefaultProcessId = 86;  // 'V'
 constexpr uint32_t kTxMixMarginUs = 250;
 
 struct Config {
-  std::string device_name = "Virgil";  // name in Dante Controller (<= 31 chars)
+  std::string device_name = "AudioKolektyw";  // name in Dante Controller (<= 31 chars)
   std::string interface;  // name or IPv4 of the Dante network NIC; empty = first active
   std::string shm_name;
   uint32_t sample_rate = 48000;
@@ -35,7 +35,7 @@ struct Config {
 #else
   uint32_t tx_latency_us = 4000;
 #endif
-  // Internal mixing period. Virgil Control offers 1000 (default) and 500
+  // Internal mixing period. Audio Kolektyw Controller offers 1000 (default) and 500
   // (lower transmit latency, more CPU); 125..4000 for hand edits.
   uint32_t tick_us = 1000;
   uint32_t tx_lead_us = 0;         // drivers' playback margin; 0 = two ticks
@@ -79,11 +79,11 @@ struct Config {
   // Dante process id: the last two bytes of the Dante device id, after the
   // adapter's MAC address. Dante software on this computer (Dante
   // Controller's ConMon service, Dante Virtual Soundcard) identifies itself
-  // as MAC + 0000; a Virgil with process id 0 had that same id, and Dante
+  // as MAC + 0000; a Audio Kolektyw with process id 0 had that same id, and Dante
   // Controller on this computer never talked to it. 0 = the old id.
   uint32_t process_id = kDefaultProcessId;
   // Low transmit latency (experimental). tx_packet_frames: largest packet
-  // Virgil sends (2-32 frames; 0 = 32 and the classic send delay of two
+  // Audio Kolektyw sends (2-32 frames; 0 = 32 and the classic send delay of two
   // ticks + 0.5 ms). With it set, the send delay is one tick + one packet +
   // kTxMixMarginUs, so short packets and a short tick bring it down.
   uint32_t tx_packet_frames = 0;
@@ -94,11 +94,11 @@ struct Config {
   // real-time; 0.15 ms was the worst seen), 1 ms otherwise.
   uint32_t tx_wake_margin_us = 0;
   uint32_t wake_margin_us() const { return tx_wake_margin_us ? tx_wake_margin_us : tx_packet_frames ? 300 : 1000; }
-  // false: Virgil is stopped (Stop in Virgil Control): no audio engine, off
+  // false: Audio Kolektyw is stopped (Stop in Audio Kolektyw Controller): no audio engine, off
   // the Dante network, all its ports free, until started again.
   bool enabled = true;
   // macOS: keep awdl0 (AirDrop, AirPlay to nearby devices, Sidecar,
-  // Universal Control) off while Virgil runs, so its route changes and
+  // Universal Control) off while Audio Kolektyw runs, so its route changes and
   // channel hopping do not hold the Dante threads (see README, Live use).
   bool pause_awdl = false;
   // Below 2 ms receive latency, ask transmitters for packets that fit it
@@ -193,7 +193,7 @@ bool save_channel_name(const std::string& path, bool tx, uint32_t index, const s
                        std::string* error);
 
 // Dante names must be unique on the network, and every installation starts
-// out as "Virgil": that stock name becomes Virgil-<host name>.
+// out as "AudioKolektyw": that stock name becomes AudioKolektyw-<host name>.
 extern const char* const kStockDeviceName;
 std::string host_device_name();
 // Rewrite the `name` line of [device] in the file at `path` if it is still

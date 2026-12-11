@@ -1,4 +1,4 @@
-// Virgil Control (all platforms): the settings dialog's fields, read from and
+// Audio Kolektyw Controller (all platforms): the settings dialog's fields, read from and
 // written back to virgil.conf text (comments and layout are kept).
 #pragma once
 
@@ -11,7 +11,7 @@
 namespace vc {
 
 struct SettingsForm {
-  std::string name = "Virgil";
+  std::string name = "AudioKolektyw";
   // Network interface: 0 = automatic, otherwise index + 1 into `ifaces`
   // (loopback interfaces are left out of the list).
   std::vector<Interface> ifaces;
@@ -30,7 +30,7 @@ struct SettingsForm {
   bool local_clock = false;  // clock = free
   bool master_capable = false;
   bool wifi = false;  // [ptp] wifi: the clock filter for Wi-Fi networks
-  // macOS: awdl0 (AirDrop, Sidecar...) kept off while Virgil runs ([device] pause_awdl).
+  // macOS: awdl0 (AirDrop, Sidecar...) kept off while Audio Kolektyw runs ([device] pause_awdl).
   bool pause_awdl = false;
   // macOS: real-time threads in their own Audio Workgroup ([device] audio_workgroup).
   bool audio_workgroup = false;

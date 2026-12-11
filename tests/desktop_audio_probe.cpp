@@ -1,5 +1,5 @@
-// desktop_audio_probe: checks Virgil's desktop audio capture on a Windows PC
-// without Virgil (no service, no Virgil Control needed).
+// desktop_audio_probe: checks Audio Kolektyw's desktop audio capture on a Windows PC
+// without Audio Kolektyw (no service, no Audio Kolektyw Controller needed).
 //
 //   desktop_audio_probe list
 //       Windows build, whether app capture is available, output devices
@@ -11,7 +11,7 @@
 //               --all-apps         (everything except this tool)
 //       Writes a 32-bit float stereo WAV at the capture rate and prints the
 //       packet statistics and the device clock measured against the PC's
-//       performance counter (the drift Virgil's resampler follows).
+//       performance counter (the drift Audio Kolektyw's resampler follows).
 //
 // Built with the Windows cross build (build-win/tests/desktop_audio_probe.exe);
 // not installed.

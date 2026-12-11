@@ -1,25 +1,25 @@
 #!/bin/sh
 # ============================================================================
-#  Virgil @VERSION@ installer for Raspberry Pi
+#  Audio Kolektyw @VERSION@ installer for Raspberry Pi
 #
-#  You opened this file in a text editor. To INSTALL Virgil instead:
+#  You opened this file in a text editor. To INSTALL Audio Kolektyw instead:
 #
 #    1. Close this window without saving.
 #    2. Open Terminal (the black ">_" icon in the top bar).
 #    3. Type or paste this line and press Enter:
 #
-#         bash ~/Downloads/Virgil-@VERSION@-raspberry-pi-installer.sh
+#         bash ~/Downloads/AudioKolektyw-@VERSION@-raspberry-pi-installer.sh
 #
 #  (If you saved the file somewhere else, use that folder instead of
 #  ~/Downloads.) Options: --name "Stage Left"  --interface eth0
-#  --default-device yes|no  (make Virgil the default ALSA device)
+#  --default-device yes|no  (make Audio Kolektyw the default ALSA device)
 # ============================================================================
 #
-# What it does: installs Virgil and its dependencies (64-bit Raspberry Pi OS
+# What it does: installs Audio Kolektyw and its dependencies (64-bit Raspberry Pi OS
 # or other Debian-based Linux), sets the Dante device name (unique per Pi:
-# Virgil-<hostname>) and the wired network port, and starts the virgild
-# service. Running it again upgrades Virgil and keeps your settings. The
-# Virgil .deb package is stored, base64-encoded, at the end of this file.
+# AudioKolektyw-<hostname>) and the wired network port, and starts the virgild
+# service. Running it again upgrades Audio Kolektyw and keeps your settings. The
+# Audio Kolektyw .deb package is stored, base64-encoded, at the end of this file.
 set -eu
 
 VERSION=@VERSION@
@@ -33,7 +33,7 @@ step="starting"
 died=0
 
 say() { printf '%s\n' "$*"; }
-die() { died=1; printf '\nVirgil installer: %s\n' "$*" >&2; exit 1; }
+die() { died=1; printf '\nAudio Kolektyw installer: %s\n' "$*" >&2; exit 1; }
 
 while [ $# -gt 0 ]; do
 	case "$1" in
@@ -62,23 +62,23 @@ if [ "$stage2" = 0 ]; then
 		runner=""
 	elif command -v sudo >/dev/null 2>&1; then
 		runner=sudo
-		say "Virgil needs administrator rights to install. If asked, enter your password."
+		say "Audio Kolektyw needs administrator rights to install. If asked, enter your password."
 	else
 		runner=none
 	fi
 	# Ask once whether ALSA's "default" device (what REAPER and other ALSA
-	# programs pick unless told otherwise) should be Virgil.
+	# programs pick unless told otherwise) should be AudioKolektyw.
 	if [ -z "$default_dev" ] && [ ! -f "$ALSA_DEFAULT" ] && [ -t 0 ] && [ -t 1 ]; then
 		say ""
-		say "Make Virgil the default sound device for ALSA programs such as REAPER?"
+		say "Make Audio Kolektyw the default sound device for ALSA programs such as REAPER?"
 		say "(Desktop sound through PipeWire, e.g. the web browser, is not affected.)"
-		printf 'Make Virgil the default? [Y/n] '
+		printf 'Make Audio Kolektyw the default? [Y/n] '
 		read -r answer || answer=""
 		case "$answer" in [nN]*) default_dev=no ;; *) default_dev=yes ;; esac
 		say ""
 	fi
 	if [ "$runner" = none ]; then
-		say "Virgil installer: please run this as root (sudo is not installed)." | tee "$log"
+		say "Audio Kolektyw installer: please run this as root (sudo is not installed)." | tee "$log"
 		echo 1 >"$st"
 	else
 		{ $runner sh "$self" --stage2 ${name:+--name} ${name:+"$name"} ${iface:+--interface} ${iface:+"$iface"} \
@@ -107,12 +107,12 @@ cleanup() {
 	rc=$?
 	[ -n "${tmp:-}" ] && rm -rf "$tmp"
 	if [ "$rc" != 0 ] && [ "$died" = 0 ]; then
-		printf '\nVirgil installer: stopped unexpectedly while %s (exit code %s).\n' "$step" "$rc" >&2
+		printf '\nAudio Kolektyw installer: stopped unexpectedly while %s (exit code %s).\n' "$step" "$rc" >&2
 	fi
 }
 trap cleanup EXIT
 
-say "Virgil $VERSION installer"
+say "Audio Kolektyw $VERSION installer"
 say ""
 
 step="checking the system"
@@ -133,14 +133,14 @@ want=$(dpkg-deb -f "$tmp/virgil.deb" Architecture)
 have=$(dpkg --print-architecture)
 if [ "$want" != "$have" ]; then
 	if [ "$want" = arm64 ] && [ "$have" = armhf ]; then
-		die "this Pi runs the 32-bit Raspberry Pi OS, and Virgil needs the 64-bit one.
+		die "this Pi runs the 32-bit Raspberry Pi OS, and Audio Kolektyw needs the 64-bit one.
 Use Raspberry Pi Imager to install 'Raspberry Pi OS (64-bit)' (Pi 3, 4, 5 or Zero 2 W)."
 	fi
 	die "this installer is for $want systems, but this one is $have"
 fi
 
 step="installing the package"
-say "1/4  Installing Virgil and the libraries it needs..."
+say "1/4  Installing Audio Kolektyw and the libraries it needs..."
 # The package's own dependencies (ALSA, the C++ runtime) come from apt.
 # --force-confold keeps edited package conffiles (the ALSA and autostart
 # files); virgil.conf itself is not one and is never replaced by upgrades.
@@ -181,15 +181,15 @@ conf_set() {
 }
 
 # Device name: Dante names must be unique on the network, so a fresh install
-# gets Virgil-<hostname> instead of the default "Virgil".
-# A name chosen earlier (anything but the stock "Virgil") is never rewritten.
+# gets AudioKolektyw-<hostname> instead of the default "AudioKolektyw".
+# A name chosen earlier (anything but the stock "AudioKolektyw") is never rewritten.
 cur_name=$(conf_get name)
 if [ -n "$name" ]; then
 	new_name=$(printf '%s' "$name" | tr -c 'A-Za-z0-9 _-' '-' | cut -c1-31)
 	[ "$new_name" = "$cur_name" ] || conf_set name "$new_name"
-elif [ -z "$cur_name" ] || [ "$cur_name" = Virgil ]; then
-	host=$(hostname 2>/dev/null | tr -c 'A-Za-z0-9-\n' '-' | cut -c1-24)
-	new_name="Virgil-${host:-pi}"
+elif [ -z "$cur_name" ] || [ "$cur_name" = AudioKolektyw ]; then
+	host=$(hostname 2>/dev/null | tr -c 'A-Za-z0-9-\n' '-' | cut -c1-17)
+	new_name="AudioKolektyw-${host:-pi}"
 	conf_set name "$new_name"
 else
 	new_name=$cur_name
@@ -223,7 +223,7 @@ if [ -n "$default_dev" ]; then
 	if [ "$default_dev" = yes ]; then
 		mkdir -p "$(dirname "$ALSA_DEFAULT")"
 		cat >"$ALSA_DEFAULT" <<'ALSA'
-# Written by the Virgil installer: ALSA's "default" device is Virgil, so
+# Written by the Audio Kolektyw installer: ALSA's "default" device is Audio Kolektyw, so
 # REAPER (Audio system: ALSA, device "default"), aplay and other ALSA
 # programs use it unless told otherwise. Delete this file to undo, or run
 # the installer again with --default-device no.
@@ -246,7 +246,7 @@ say "3/4  Tuning the Pi for low-latency audio..."
 # Keep the CPU at full speed: frequency changes delay the audio threads.
 cat >/etc/systemd/system/virgil-cpu-performance.service <<'UNIT'
 [Unit]
-Description=Virgil: keep the CPU at full speed for low-latency audio
+Description=Audio Kolektyw: keep the CPU at full speed for low-latency audio
 Before=virgild.service
 
 [Service]
@@ -259,7 +259,7 @@ WantedBy=multi-user.target
 UNIT
 
 step="starting the service"
-say "4/4  Starting Virgil..."
+say "4/4  Starting AudioKolektyw..."
 if [ -d /run/systemd/system ]; then
 	systemctl daemon-reload
 	systemctl enable --now virgil-cpu-performance.service >/dev/null 2>&1 || true
@@ -285,8 +285,8 @@ addr=""
 host=$(hostname 2>/dev/null || echo raspberrypi)
 user=${SUDO_USER:-pi}
 
-# Stopped from Virgil Control ([device] enabled = false): the service runs,
-# but Virgil stays off the Dante network until started again.
+# Stopped from Audio Kolektyw Controller ([device] enabled = false): the service runs,
+# but Audio Kolektyw stays off the Dante network until started again.
 case $(conf_get enabled | tr '[:upper:]' '[:lower:]') in
 false | no | off | 0) stopped=1 ;;
 *) stopped=0 ;;
@@ -294,12 +294,12 @@ esac
 
 say ""
 if [ "$started" = 1 ] && [ "$stopped" = 1 ]; then
-	say "Virgil $VERSION is installed, but stopped: press Start in Virgil Control"
+	say "Audio Kolektyw $VERSION is installed, but stopped: press Start in Audio Kolektyw Controller"
 	say "(or in the control panel below) to put it on the Dante network."
 elif [ "$started" = 1 ]; then
-	say "Virgil $VERSION is installed and running."
+	say "Audio Kolektyw $VERSION is installed and running."
 else
-	say "Virgil $VERSION is installed, but the service is not running yet."
+	say "Audio Kolektyw $VERSION is installed, but the service is not running yet."
 	[ -d /run/systemd/system ] && say "See why with:  journalctl -u virgild -n 30"
 fi
 say ""

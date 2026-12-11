@@ -1,5 +1,5 @@
 #!/bin/sh
-# Prepare an x86-64 Ubuntu runner to cross-build Virgil for 64-bit ARM
+# Prepare an x86-64 Ubuntu runner to cross-build Audio Kolektyw for 64-bit ARM
 # (Raspberry Pi OS 64-bit, Ubuntu/Debian arm64): the aarch64 compiler, the
 # Rust target and arm64 ALSA libraries from ports.ubuntu.com (multiarch).
 set -eu

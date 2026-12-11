@@ -1,5 +1,5 @@
-// Desktop audio for Virgil Control on Linux and macOS: what other programs
-// play, or an audio interface's inputs -> Virgil's Dante transmit channels,
+// Desktop audio for Audio Kolektyw Controller on Linux and macOS: what other programs
+// play, or an audio interface's inputs -> Audio Kolektyw's Dante transmit channels,
 // and Dante receive channels -> an ordinary output device (headphones,
 // speakers) or an audio interface's outputs. No driver.
 //
@@ -10,16 +10,16 @@
 // (tools/control_mac/desktop_audio_coreaudio.mm).
 //
 // Each captured stream goes through an AdaptiveBridge (src/common/resampler.cpp)
-// that converts the device's rate to Virgil's and follows the drift between
-// the device clock and the Dante media clock. One Virgil playback slot
+// that converts the device's rate to Audio Kolektyw's and follows the drift between
+// the device clock and the Dante media clock. One Audio Kolektyw playback slot
 // ("Desktop audio") carries the mix, written ahead of the transmit horizon on
-// Virgil's media clock exactly like the drivers do.
+// Audio Kolektyw's media clock exactly like the drivers do.
 //
 // Threads (all owned by Engine, none blocks the UI thread):
-//   supervisor   connects to Virgil, (re)builds a Session when the settings
+//   supervisor   connects to Audio Kolektyw, (re)builds a Session when the settings
 //                change or virgild restarts / stops / changes its layout
 //   I/O          media-clock thread (raised priority): pulls every capture
-//                bridge, mixes, writes Virgil's ring; reads receive channels
+//                bridge, mixes, writes Audio Kolektyw's ring; reads receive channels
 //                into the output bridge
 //   source       one per source: opens / reopens its capture streams, follows
 //                the default device and the app's streams, status text
@@ -189,7 +189,7 @@ struct Status {
   Phase phase = kOff;
   std::string text;  // one status line
   bool connected = false;
-  unsigned rate = 0, tx = 0, rx = 0;  // Virgil's layout, when connected
+  unsigned rate = 0, tx = 0, rx = 0;  // Audio Kolektyw's layout, when connected
   std::vector<std::string> tx_names, rx_names;
   std::vector<SourceStatus> sources;  // same order as the settings
   SourceStatus output;
@@ -198,7 +198,7 @@ struct Status {
 
 class Engine {
  public:
-  // shm_name: Virgil's shared memory ("" = the default, $VIRGIL_SHM_NAME).
+  // shm_name: Audio Kolektyw's shared memory ("" = the default, $VIRGIL_SHM_NAME).
   explicit Engine(std::unique_ptr<Backend> backend, std::string shm_name = std::string());
   ~Engine();
   Engine(const Engine&) = delete;
@@ -219,7 +219,7 @@ class Engine {
 // ---- settings file ----------------------------------------------------------------------------
 
 // Linux: $XDG_CONFIG_HOME/virgil/desktop-audio.conf (~/.config/virgil/...);
-// macOS: ~/Library/Application Support/Virgil/desktop-audio.conf.
+// macOS: ~/Library/Application Support/AudioKolektyw/desktop-audio.conf.
 std::string settings_path();
 // Defaults if the file is missing or unreadable (a reason in *error then,
 // or the first parser warning).

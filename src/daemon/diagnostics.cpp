@@ -86,7 +86,7 @@ TxLatencySuggestion suggest_tx_latency(const TxLatencyObservation& o) {
   r.worst_lag_ms = o.worst_lag_ms;
   if (o.observed_s < kTxSuggestNeededS) {
     r.text = fmt("Transmit latency suggestion: measuring, %d of %d min (counts while a Dante device receives "
-                 "Virgil's channels)",
+                 "Audio Kolektyw's channels)",
                  int(o.observed_s / 60), int(kTxSuggestNeededS / 60));
     return r;
   }
@@ -173,13 +173,13 @@ std::string Diagnostics::event_text(const Event& e, double, double rx_latency_ms
       const std::string ms = e.value >= 10 ? fmt("%.0f ms", e.value) : fmt("%.1f ms", e.value);
       if (e.count <= 1)
         return "The computer stalled ~" + ms +
-               ": Virgil's audio engine and apps waited, so audio to the network had a gap";
-      return fmt("The computer stalled %" PRIu64 " times, up to ~%s: Virgil's audio engine and apps waited, so "
+               ": Audio Kolektyw's audio engine and apps waited, so audio to the network had a gap";
+      return fmt("The computer stalled %" PRIu64 " times, up to ~%s: Audio Kolektyw's audio engine and apps waited, so "
                  "audio to the network had gaps",
                  e.count, ms.c_str());
     }
     case Kind::NetSendLate:
-      return fmt("Audio to the network was dropped: Virgil's sending thread woke up to %.1f ms late %" PRIu64
+      return fmt("Audio to the network was dropped: Audio Kolektyw's sending thread woke up to %.1f ms late %" PRIu64
                  " %s (transmit latency is %.1f ms)",
                  e.value, e.count, plural(e.count, "time", "times"), tx_latency_ms);
     case Kind::ClockJump:
@@ -326,14 +326,14 @@ void Diagnostics::sample(const EngineCounters& c, const Config& cfg, int64_t now
       else if (c.state == kStatePtpLocked)
         add_locked(Kind::ClockInfo, std::string(), 0, 0, now, "Locked to the Dante clock leader " + c.grandmaster);
       else if (c.state == kStatePtpMaster)
-        add_locked(Kind::ClockInfo, std::string(), 0, 0, now, "Virgil is now the clock leader");
+        add_locked(Kind::ClockInfo, std::string(), 0, 0, now, "Audio Kolektyw is now the clock leader");
       // Lost only when the leader is gone; free-run with a leader is a
       // re-lock after a clock step (reported as a clock jump).
       else if (c.state == kStateFreeRun && prev_state_ == kStatePtpLocked && cfg.clock == "ptp" &&
                c.grandmaster.empty())
         add_locked(Kind::ClockLost, std::string(), 1, 0, now,
                    "Lost the Dante clock leader " + prev_gm_ +
-                       "; Virgil runs on its own clock (not in sync with the network) until it is back");
+                       "; Audio Kolektyw runs on its own clock (not in sync with the network) until it is back");
     } else if (c.state == kStatePtpLocked) {
       add_locked(Kind::ClockInfo, std::string(), 0, 0, now, "Locked to the Dante clock leader " + c.grandmaster);
     }
@@ -462,7 +462,7 @@ std::vector<std::string> Diagnostics::hints_locked(int64_t now) const {
     }
   }
   if (worst_lead_ms_ > 5)
-    h.push_back(fmt("A sender's audio is stamped %.1f ms ahead of Virgil's clock: the two are not on the same clock. "
+    h.push_back(fmt("A sender's audio is stamped %.1f ms ahead of Audio Kolektyw's clock: the two are not on the same clock. "
                     "Check in Dante Controller (Clock Status) that every device follows the same leader.",
                     worst_lead_ms_));
   // Only when audio was actually lost: packets merely close to the limit
@@ -522,12 +522,12 @@ std::vector<std::string> Diagnostics::hints_locked(int64_t now) const {
     const char* busy = "set the CPU governor to performance, check that virgild has real-time priority (see the "
                        "README) and close heavy programs";
 #endif
-    h.push_back(fmt("Virgil's sending thread woke up to %.1f ms late for the transmit latency of %.1f ms, so audio "
+    h.push_back(fmt("Audio Kolektyw's sending thread woke up to %.1f ms late for the transmit latency of %.1f ms, so audio "
                     "to the network was dropped. %s; also %s.",
                     send_lag, tx_latency_ms_, raise.c_str(), busy));
     // Name the cause when the thread's own timing tells it.
     if (worst_send_call_ms_ > 1 && worst_send_call_ms_ >= worst_oversleep_ms_)
-      h.push_back(fmt("Sending a packet took up to %.1f ms: the computer's network stack held Virgil's sending thread "
+      h.push_back(fmt("Sending a packet took up to %.1f ms: the computer's network stack held Audio Kolektyw's sending thread "
 #if defined(__APPLE__)
                       "(on a Mac usually Wi-Fi, AirDrop/AWDL or a network change: turn off AirDrop and Wi-Fi during a "
                       "show, or set pause_awdl = true under [device])."
@@ -551,21 +551,21 @@ std::vector<std::string> Diagnostics::hints_locked(int64_t now) const {
     if (a == "coreaudio")
       h.push_back("macOS delivered playback audio late (its audio system was held up, e.g. by a busy Mac). If it keeps "
                   "happening, give the driver more margin than its 10 ms: tx_lead_us = 15000 under [device] in Edit "
-                  "configuration\xE2\x80\xA6 (playback through Virgil then has that much latency).");
+                  "configuration\xE2\x80\xA6 (playback through Audio Kolektyw then has that much latency).");
     else
       h.push_back(a + " did not keep up. Raise its buffer size, or the drivers' playback margin (tx_lead_us under "
                       "[device] in Edit configuration\xE2\x80\xA6, e.g. 5000).");
   if (engine)
 #if defined(_WIN32)
-    h.push_back("The computer kept Virgil's audio engine waiting. Close heavy programs, choose the High "
+    h.push_back("The computer kept Audio Kolektyw's audio engine waiting. Close heavy programs, choose the High "
                 "performance (or Ultimate performance) power plan and keep a laptop plugged in. If it keeps "
                 "happening, LatencyMon (free) shows which driver holds up the computer; Wi-Fi, Bluetooth and "
                 "GPU drivers are common culprits.");
 #elif defined(__APPLE__)
-    h.push_back("The computer kept Virgil's audio engine waiting. Close heavy programs and keep a laptop "
+    h.push_back("The computer kept Audio Kolektyw's audio engine waiting. Close heavy programs and keep a laptop "
                 "plugged in (Low Power Mode slows audio threads).");
 #else
-    h.push_back("The computer kept Virgil's audio engine waiting. Close heavy programs, set the CPU governor to "
+    h.push_back("The computer kept Audio Kolektyw's audio engine waiting. Close heavy programs, set the CPU governor to "
                 "performance, and check that virgild has real-time priority (see the README).");
 #endif
   if (clock)
@@ -661,7 +661,7 @@ std::string Diagnostics::report(int64_t now) const {
   if (near_late_packets_)
     r += fmt("  %" PRIu64 " network %s older than the receive latency, still played (close to the limit)\n",
              near_late_packets_, plural(near_late_packets_, "packet", "packets"));
-  r += fmt("  network packets received %" PRIu64 "; stamped ahead of Virgil's clock %" PRIu64 " (furthest %.1f ms)\n",
+  r += fmt("  network packets received %" PRIu64 "; stamped ahead of Audio Kolektyw's clock %" PRIu64 " (furthest %.1f ms)\n",
            rx_packets_, early_packets_, worst_lead_ms_);
   if (worst_stall_ms_ > 0) r += fmt("  longest computer stall %.1f ms\n", worst_stall_ms_);
   if (worst_wakeup_lag_ms_ > 0 || send_lag_over_[0])

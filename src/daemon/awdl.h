@@ -1,8 +1,8 @@
 // Pausing Apple Wireless Direct Link (awdl0: AirDrop, AirPlay to nearby
-// devices, Sidecar, Universal Control) while Virgil runs ([device]
+// devices, Sidecar, Universal Control) while Audio Kolektyw runs ([device]
 // pause_awdl = true). With many Apple devices around (an audience), AWDL
 // changes the routing table several times a second and the Wi-Fi driver
-// hops channels for it; the kernel's network stack then holds Virgil's
+// hops channels for it; the kernel's network stack then holds Audio Kolektyw's
 // Dante threads for milliseconds, which at a low transmit latency is a
 // dropout. macOS turns awdl0 back on now and then (AirDrop, Continuity):
 // enforce() puts it down again. No-op on other systems.

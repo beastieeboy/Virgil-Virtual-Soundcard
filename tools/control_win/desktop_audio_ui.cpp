@@ -19,16 +19,16 @@
 namespace da {
 
 const wchar_t* const kHelpText =
-    L"Desktop audio sends sound from Windows programs to Virgil's Dante transmit channels, with no driver "
+    L"Desktop audio sends sound from Windows programs to Audio Kolektyw's Dante transmit channels, with no driver "
     L"and no extra software:\n\n"
     L"\u2022 Output device: everything Windows plays on that device (for example your speakers), captured "
     L"like a recording of it. \"Default\" follows the device chosen in Windows' sound settings.\n"
     L"\u2022 App: one program, such as chrome.exe or spotify.exe, with the processes it starts. Needs "
     L"Windows 10 version 2004 or later.\n"
-    L"\u2022 All apps except Virgil: everything, without what Virgil Control itself plays (no echo when you "
+    L"\u2022 All apps except Audio Kolektyw: everything, without what Audio Kolektyw Controller itself plays (no echo when you "
     L"also listen to Dante on this PC). Windows 10 version 2004 or later.\n"
     L"\u2022 Audio interface inputs: the inputs of an audio interface (microphones, instruments), one transmit "
-    L"channel each, with a few milliseconds of latency. Through the interface's own ASIO driver (Virgil Control "
+    L"channel each, with a few milliseconds of latency. Through the interface's own ASIO driver (Audio Kolektyw Controller "
     L"then uses that driver itself; other apps may not be able to use it at the same time), or WASAPI for any "
     L"recording device.\n\n"
     L"Output devices and apps go to a pair of transmit channels (or one, mixed to mono); sources on the same "
@@ -39,12 +39,12 @@ const wchar_t* const kHelpText =
     L"capture: they would echo back into Dante.\n\n"
     L"Captured audio still plays on its own device. To hear it only through Dante, let those apps play on an "
     L"output you do not listen to, or turn that device down.\n\n"
-    L"The audio is converted to Virgil's sample rate and follows the small difference between the clock of the "
+    L"The audio is converted to Audio Kolektyw's sample rate and follows the small difference between the clock of the "
     L"PC's sound hardware and the Dante clock. Output devices and apps add roughly 60 to 80 ms of latency, so "
     L"use them for music, video calls and system sounds, not for live monitoring; audio interfaces through ASIO "
     L"add a few ms (WASAPI: some 30 ms).\n\n"
-    L"Desktop audio runs while Virgil Control runs (it starts with Windows) and pauses while Virgil is stopped. "
-    L"Settings are saved in %APPDATA%\\Virgil\\desktop-audio.conf.";
+    L"Desktop audio runs while Audio Kolektyw Controller runs (it starts with Windows) and pauses while Audio Kolektyw is stopped. "
+    L"Settings are saved in %APPDATA%\\AudioKolektyw\\desktop-audio.conf.";
 
 namespace {
 
@@ -154,7 +154,7 @@ std::wstring source_label(const vc::DesktopAudioSource& s, const Inventory* inv)
       return iface_name(s.api, s.device, s.name, false, inv) + L" inputs " + range_text(s.first_input, s.inputs) +
              L" \u2192 TX " + range_text(s.channel, s.inputs) + (is_asio(s.api) ? L" (ASIO)" : L" (WASAPI)");
     case vc::DesktopAudioSource::kApp: return L"App: " + widen(s.app);
-    case vc::DesktopAudioSource::kAllApps: return L"All apps except Virgil";
+    case vc::DesktopAudioSource::kAllApps: return L"All apps except Audio Kolektyw";
     default: return (s.device == "default" || s.device.empty() ? L"" : L"Output: ") + device_name(s.device, s.name, inv);
   }
 }
@@ -168,11 +168,11 @@ std::wstring channels_short(unsigned first, bool mono) {
 }
 
 // Stereo pairs from every channel, then single channels (mono). Item data:
-// first * 2 + mono. A configured choice Virgil does not have (now) is kept.
+// first * 2 + mono. A configured choice Audio Kolektyw does not have (now) is kept.
 void fill_channels(HWND combo, unsigned count, const std::vector<std::string>& names, unsigned first, bool mono) {
   SendMessageW(combo, CB_RESETCONTENT, 0, 0);
   const bool known = count > 0;
-  if (!known) count = 128;  // Virgil not reachable: anything goes
+  if (!known) count = 128;  // Audio Kolektyw not reachable: anything goes
   auto name = [&](unsigned ch) -> std::wstring {
     return ch >= 1 && ch <= names.size() ? widen(names[ch - 1]) : std::wstring();
   };
@@ -357,7 +357,7 @@ void iface_info_text(HWND d, IfacePart& p, const Inventory* inv) {
       if (r.names.size() > 4) t += L", …";
     }
     t += L".";
-    if (asio) t += L" Other apps may not be able to use this driver while Virgil does.";
+    if (asio) t += L" Other apps may not be able to use this driver while Audio Kolektyw does.";
   }
   SetDlgItemTextW(d, IDC_IF_INFO, t.c_str());
 }
@@ -1051,7 +1051,7 @@ void tick(HWND d, Main& m) {
   m.last_tick = now;
   const Status st = m.engine->status();
 
-  // Channel names and counts: Virgil's own while connected, else the
+  // Channel names and counts: Audio Kolektyw's own while connected, else the
   // service's report. Combos follow when they change.
   if (now - m.last_channels > 1000) {
     m.last_channels = now;

@@ -58,7 +58,7 @@ void AwdlGuard::enforce(bool want) {
     failed_logged_ = false;
     if (!up) return;  // already down (by us, by the user, or no AWDL)
     if (!paused_) {
-      VIRGIL_LOG_INFO("pause_awdl: turned off %s (AirDrop, AirPlay to nearby devices, Sidecar) while Virgil runs",
+      VIRGIL_LOG_INFO("pause_awdl: turned off %s (AirDrop, AirPlay to nearby devices, Sidecar) while Audio Kolektyw runs",
                       kIf);
       paused_ = true;
       next_log_ms_ = mono_ns() / 1000000 + 60000;

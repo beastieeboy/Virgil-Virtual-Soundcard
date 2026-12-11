@@ -13,9 +13,9 @@
 //       (more than F of their power at HZ, default 0.95) and nowhere else
 //   virgil_desktop_audio_e2e loop --source SPEC --out SINK [--seconds S]
 //                                 [--ppm P] [--channel N]
-//       an in-process Virgil engine whose Dante transmit channels are looped
+//       an in-process Audio Kolektyw engine whose Dante transmit channels are looped
 //       back to its receive channels (as tests/loopback_test.cpp does), with
-//       its media clock P ppm off the system clock: SPEC -> Virgil tx ch N/N+1
+//       its media clock P ppm off the system clock: SPEC -> Audio Kolektyw tx ch N/N+1
 //       -> rx ch N/N+1 -> output device SINK; --measure DEV also times tone
 //       bursts played on DEV against their arrival on SINK (latency)
 //
@@ -29,7 +29,7 @@
 //       latency from writing a flip to its Dante transmit time.
 //   virgil_desktop_audio_e2e outputs --out SINK --dev-ch D --first F --count N
 //                                    --channel C [--seconds S]
-//       an in-process Virgil engine whose receive channel k carries +-0.1 k
+//       an in-process Audio Kolektyw engine whose receive channel k carries +-0.1 k
 //       (sign flipping for 100 ms every second of media time); receive
 //       channels C.. go to the outputs F.. of SINK (D channels), recorded with
 //       parec from its monitor: exact values there, silence on the other
@@ -331,7 +331,7 @@ int loop_mode(const Args& a) {
   virgil::Engine ve(c);
   ve.set_dante_enabled(false);
   if (!ve.start(std::unique_ptr<virgil::ClockSource>(new SkewClock(a.ppm)))) {
-    std::printf("cannot start the Virgil engine\n");
+    std::printf("cannot start the Audio Kolektyw engine\n");
     return 1;
   }
   wait_ms(50);
@@ -339,7 +339,7 @@ int loop_mode(const Args& a) {
   const uint64_t D = c.us_to_frames(c.tx_latency_us) + RL;
   const uint64_t txmask = c.dante_tx_ring_frames() - 1, rxmask = c.dante_rx_ring_frames() - 1;
   const unsigned C = 4;
-  std::printf("Virgil loop: tx -> rx in %llu frames (%.1f ms) at %u Hz, clock %+.0f ppm\n", (unsigned long long)D,
+  std::printf("Audio Kolektyw loop: tx -> rx in %llu frames (%.1f ms) at %u Hz, clock %+.0f ppm\n", (unsigned long long)D,
               D * 1000.0 / c.sample_rate, c.sample_rate, a.ppm);
   std::atomic<bool> sim_run{true};
   std::atomic<float> tx_peak{0};
@@ -383,7 +383,7 @@ int loop_mode(const Args& a) {
   while (virgil::mono_ns() - t0 < int64_t(a.seconds * 1e9)) {
     wait_ms(500);
     print_status(e);
-    std::printf("      Virgil transmit peak %.3f\n", double(tx_peak.exchange(0)));
+    std::printf("      Audio Kolektyw transmit peak %.3f\n", double(tx_peak.exchange(0)));
   }
   const desk::Status st = e.status();
   if (ms && md) {
@@ -405,7 +405,7 @@ int loop_mode(const Args& a) {
                   dst_on.at.size());
     } else {
       std::printf("RESULT latency over %zu bursts: min %.1f, median %.1f, max %.1f ms device to device; "
-                  "minus Virgil's own %.1f ms loop: median %.1f ms for desktop audio (capture + output)\n",
+                  "minus Audio Kolektyw's own %.1f ms loop: median %.1f ms for desktop audio (capture + output)\n",
                   d.size(), d.front(), d[d.size() / 2], d.back(), loop_ms, d[d.size() / 2] - loop_ms);
     }
   }
@@ -587,7 +587,7 @@ int inputs_mode(const Args& a) {
   for (unsigned ch = 0; ch < C; ++ch) std::printf(" %.4f", nsum ? sum[ch] / double(nsum) : 0.0);
   std::printf("\n");
   std::printf("RESULT inputs: %llu of %llu frames exact on tx %u-%u (inputs %u-%u), %llu with sound elsewhere; "
-              "latency written -> Dante transmit time: %s (Virgil's transmit lead %.1f ms included)\n",
+              "latency written -> Dante transmit time: %s (Audio Kolektyw's transmit lead %.1f ms included)\n",
               (unsigned long long)exact, (unsigned long long)checked, a.channel, a.channel + a.count - 1, a.first,
               a.first + a.count - 1, (unsigned long long)bad_other, lat.text().c_str(),
               c.tx_lead_frames() * 1000.0 / c.sample_rate());
@@ -615,7 +615,7 @@ int outputs_mode(const Args& a) {
   virgil::Engine ve(c);
   ve.set_dante_enabled(false);
   if (!ve.start()) {
-    std::printf("cannot start the Virgil engine\n");
+    std::printf("cannot start the Audio Kolektyw engine\n");
     return 1;
   }
   const unsigned R = c.rx_channels, rate = c.sample_rate;
@@ -754,7 +754,7 @@ int outputs_mode(const Args& a) {
   for (unsigned k = 0; k < D; ++k) std::printf(" %.4f", checked ? sum[k] / double(checked) : 0.0);
   std::printf("\n");
   std::printf("RESULT outputs: %llu of %llu frames exact on outputs %u-%u (rx %u-%u), %llu with sound elsewhere; "
-              "latency Dante media time -> device: %s (Virgil's receive latency %.1f ms included)\n",
+              "latency Dante media time -> device: %s (Audio Kolektyw's receive latency %.1f ms included)\n",
               (unsigned long long)exact, (unsigned long long)checked, a.first, a.first + a.count - 1, a.channel,
               a.channel + a.count - 1, (unsigned long long)bad_other, lat.text().c_str(), c.latency_us / 1000.0);
   return !st.output.error && checked > 48000 && exact >= checked * 995 / 1000 && !lat.v.empty() ? 0 : 1;

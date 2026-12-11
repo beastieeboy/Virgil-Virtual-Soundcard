@@ -173,7 +173,7 @@ static void loopback(uint32_t C, uint32_t tick_us = 1000, uint32_t latency_us = 
 
 TEST(soundcard_loopback_through_dante_rings) { loopback(4); }
 TEST(soundcard_loopback_128_channels) { loopback(kMaxChannels); }
-// The 0.5 ms tick Virgil Control offers: 24-frame periods at 48 kHz.
+// The 0.5 ms tick Audio Kolektyw Controller offers: 24-frame periods at 48 kHz.
 TEST(soundcard_loopback_half_ms_tick) { loopback(8, 500); }
 TEST(soundcard_loopback_half_ms_tick_128_channels) { loopback(kMaxChannels, 500); }
 // Wi-Fi latencies: 150 ms receive, 120 ms transmit, beyond the drivers' ring.

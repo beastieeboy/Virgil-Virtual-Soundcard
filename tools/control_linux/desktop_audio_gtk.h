@@ -1,4 +1,4 @@
-// The Desktop audio window of Virgil Control for Linux (GTK 3), the same as
+// The Desktop audio window of Audio Kolektyw Controller for Linux (GTK 3), the same as
 // the Windows one: master switch, sources with level meters, the
 // receive-channel output, status.
 #pragma once
@@ -13,7 +13,7 @@
 
 namespace dagtk {
 
-// Virgil's channels as the control API reports them (used while desktop
+// Audio Kolektyw's channels as the control API reports them (used while desktop
 // audio itself is not connected).
 struct ChannelInfo {
   unsigned tx = 0, rx = 0;

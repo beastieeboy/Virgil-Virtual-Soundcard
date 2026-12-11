@@ -1,4 +1,4 @@
-//! Virgil <-> Inferno bridge (C ABI). See include/virgil/dante_bridge.h.
+//! Audio Kolektyw <-> Inferno bridge (C ABI). See include/virgil/dante_bridge.h.
 //!
 //! Inferno runs on its own thread with a tokio runtime. It reads transmit
 //! samples from, and writes received samples to, rings owned by the daemon,
@@ -360,7 +360,7 @@ pub extern "C" fn vg_dante_set_device_name_callback(cb: Option<extern "C" fn(*co
 
 /// Called (from a Dante thread) when Dante Controller changes a device
 /// setting: kind 1 = receive latency (ns), 2 = sample rate (Hz), 3 = reboot,
-/// 4 = identify. NULL removes it; without one Virgil offers no settings.
+/// 4 = identify. NULL removes it; without one Audio Kolektyw offers no settings.
 #[no_mangle]
 pub extern "C" fn vg_dante_set_settings_callback(cb: Option<extern "C" fn(i32, u32)>) {
     *SETTINGS_CB.write().unwrap() = cb;
@@ -519,7 +519,7 @@ pub unsafe extern "C" fn vg_dante_start(config: *const VgDanteConfig) -> *mut st
         set_last_error("the network address is not IPv4");
         return std::ptr::null_mut();
     }
-    let name = cstr(c.name).unwrap_or_else(|| "Virgil".into());
+    let name = cstr(c.name).unwrap_or_else(|| "AudioKolektyw".into());
     set_name_overrides(names(c.tx_names, c.tx_channels), names(c.rx_names, c.rx_channels));
 
     let mut cfg = BTreeMap::new();
@@ -536,19 +536,19 @@ pub unsafe extern "C" fn vg_dante_start(config: *const VgDanteConfig) -> *mut st
     // Virtual Soundcard does; the latency shows up as our output latency).
     cfg.insert("TX_TIMESTAMP_OFFSET_NS".to_owned(), c.tx_latency_ns.to_string());
     // Shown in Dante Controller (Device Info, Status).
-    cfg.insert("MANUFACTURER".to_owned(), "Virgil".to_owned());
+    cfg.insert("MANUFACTURER".to_owned(), "Audio Kolektyw".to_owned());
     let os = match std::env::consts::OS {
         "macos" => "macOS",
         "windows" => "Windows",
         _ => "Linux",
     };
-    cfg.insert("BOARD_NAME".to_owned(), format!("Virgil Virtual Soundcard {os}"));
+    cfg.insert("BOARD_NAME".to_owned(), format!("Audio Kolektyw Virtual Soundcard {os}"));
     if c.alt_port != 0 {
         cfg.insert("ALT_PORT".to_owned(), c.alt_port.to_string());
     }
     // The device id is the adapter's MAC address plus this process id. Dante
     // software on this computer (Dante Controller's ConMon service) is MAC +
-    // 0000; with the same id, Dante Controller here never asked Virgil
+    // 0000; with the same id, Dante Controller here never asked Audio Kolektyw
     // anything ("Timed out awaiting a reply to message 'Versions'").
     cfg.insert("PROCESS_ID".to_owned(), c.process_id.to_string());
     // Shorter packets for a lower transmit latency (0 = Inferno's 32 frames).
@@ -575,7 +575,7 @@ pub unsafe extern "C" fn vg_dante_start(config: *const VgDanteConfig) -> *mut st
         let ready_tx2 = ready_tx.clone();
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             rt.block_on(async move {
-                let settings = Settings::new("Virgil Virtual Soundcard", "Virgil", ip, &cfg);
+                let settings = Settings::new("Audio Kolektyw Virtual Soundcard", "Audio Kolektyw", ip, &cfg);
                 let mut server = DeviceServer::start(settings).await;
                 if rx_ch > 0 {
                     let (t, r) = tokio::sync::oneshot::channel();

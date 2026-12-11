@@ -1,4 +1,4 @@
-// Small WASAPI layer for desktop audio (Virgil Control) and the
+// Small WASAPI layer for desktop audio (Audio Kolektyw Controller) and the
 // desktop_audio_probe test tool: endpoint and audio-session listing, loopback
 // capture of an output device or of an app's process tree (process loopback,
 // Windows 10 version 2004+), shared-mode rendering, format conversion.
@@ -155,7 +155,7 @@ class Capture {
  public:
   ~Capture() { close(); }
   HRESULT open_device(const std::wstring& endpoint, std::wstring* error);
-  // prefer_rate: the format to ask for (Windows converts), e.g. Virgil's rate.
+  // prefer_rate: the format to ask for (Windows converts), e.g. Audio Kolektyw's rate.
   // Shared-mode capture of a recording device (not loopback), all of its
   // channels; "" or "default" = the default recording device.
   HRESULT open_input(const std::wstring& endpoint, std::wstring* error);

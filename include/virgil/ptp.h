@@ -5,7 +5,7 @@
 // best master chosen from the properties carried in Sync messages, software
 // timestamps (kernel receive stamps on Linux, macOS and Windows where
 // available; kernel send stamps on Linux, else a bracket around sendto()). Like Dante Virtual
-// Soundcard, Virgil normally never becomes master; `master_capable` exists
+// Soundcard, Audio Kolektyw normally never becomes master; `master_capable` exists
 // for networks with only virtual devices (and for tests).
 #pragma once
 
@@ -329,7 +329,7 @@ class PtpClock : public ClockSource {
     return d > 0 ? double(d) / 1e9 : 0.0;
   }
 
-  // Called whenever the clock model changes (Virgil feeds Inferno from it).
+  // Called whenever the clock model changes (Audio Kolektyw feeds Inferno from it).
   void set_listener(void (*fn)(const ClockModel&, void*), void* ctx) {
     listener_ = fn;
     listener_ctx_ = ctx;

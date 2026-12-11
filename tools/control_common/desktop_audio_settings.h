@@ -1,9 +1,9 @@
-// Desktop audio settings (Virgil Control): which of the computer's audio
-// goes to which Virgil transmit channels, and which receive channels play on
+// Desktop audio settings (Audio Kolektyw Controller): which of the computer's audio
+// goes to which Audio Kolektyw transmit channels, and which receive channels play on
 // an output device. Stored per user in an INI file in the style of
-// virgil.conf (Windows %APPDATA%\Virgil\desktop-audio.conf, Linux
+// virgil.conf (Windows %APPDATA%\AudioKolektyw\desktop-audio.conf, Linux
 // ~/.config/virgil/desktop-audio.conf, macOS ~/Library/Application
-// Support/Virgil/desktop-audio.conf). The same format everywhere; only what
+// Support/AudioKolektyw/desktop-audio.conf). The same format everywhere; only what
 // identifies a device or an app differs (Windows: endpoint ids and exe
 // names; Linux: PulseAudio / PipeWire sink names and app names; macOS: Core
 // Audio device UIDs and app bundle IDs or names):
@@ -15,7 +15,7 @@
 //   type = device            # device: everything an output device plays
 //   device = default         #   default (follows the system) or a device id
 //   name = "Speakers"        #   the device's name when it was chosen
-//   channel = 1              # first Virgil transmit channel (1-based)
+//   channel = 1              # first Audio Kolektyw transmit channel (1-based)
 //   mono = false             # true: one channel, left and right mixed
 //   gain_db = 0
 //   mute = false
@@ -26,7 +26,7 @@
 //   channel = 3
 //
 //   [source]
-//   type = all-apps          # every program except Virgil Control itself
+//   type = all-apps          # every program except Audio Kolektyw Controller itself
 //
 //   [source]
 //   type = input             # input: an audio interface's inputs, one channel each
@@ -38,7 +38,7 @@
 //   first_input = 1          #   first input of the interface (1-based)
 //   inputs = 8               #   how many inputs: first_input.. -> channel.. (1-64)
 //   buffer = 0               #   ASIO buffer in frames (0 = the driver's preferred size)
-//   channel = 1              #   first Virgil transmit channel
+//   channel = 1              #   first Audio Kolektyw transmit channel
 //
 //   [output]                 # Dante receive channels -> an output device
 //   enabled = false
@@ -56,7 +56,7 @@
 //   outputs = 8              #   receive channel.. -> first_output.. one each (1-64)
 //   buffer = 0               #   ASIO buffer in frames (0 = driver default; an input
 //                            #   source on the same driver uses the same buffer)
-//   channel = 1              #   first Virgil receive channel
+//   channel = 1              #   first Audio Kolektyw receive channel
 //
 // Portable (no Windows APIs) so the unit tests cover the parser.
 #pragma once
@@ -76,7 +76,7 @@ struct DesktopAudioSource {
   std::string device = "default";  // kDevice: "default" or a device id (UTF-8)
   std::string name;                // kDevice: friendly name, for display while unplugged
   std::string app;                 // kApp: chrome.exe (Windows), Firefox (Linux), com.spotify.client (macOS)
-  unsigned channel = 1;            // first Virgil transmit channel, 1-based
+  unsigned channel = 1;            // first Audio Kolektyw transmit channel, 1-based
   bool mono = false;               // kDevice / kApp / kAllApps: one channel, left + right
   double gain_db = 0;
   bool mute = false;
@@ -103,7 +103,7 @@ struct DesktopAudioOutput {
   Type type = kDevice;
   std::string device = "default";
   std::string name;
-  unsigned channel = 1;  // first Virgil receive channel, 1-based
+  unsigned channel = 1;  // first Audio Kolektyw receive channel, 1-based
   bool mono = false;     // kDevice: one receive channel on both sides
   double gain_db = 0;
   // kInterface: receive channel.. -> the interface's outputs first_output.., one each.

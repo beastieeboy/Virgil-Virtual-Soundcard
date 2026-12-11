@@ -1,5 +1,5 @@
 [Unit]
-Description=Virgil Dante-compatible virtual soundcard
+Description=Audio Kolektyw Dante-compatible virtual soundcard
 After=network-online.target
 Wants=network-online.target
 

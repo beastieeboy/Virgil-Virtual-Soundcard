@@ -1,4 +1,4 @@
-// Sample conversion and channel selection for Virgil Control's audio
+// Sample conversion and channel selection for Audio Kolektyw Controller's audio
 // interface sources and outputs (tools/control_win/asio_host.cpp hosts an
 // interface's ASIO driver; wasapi.cpp uses the same conversion for
 // multichannel capture / render).

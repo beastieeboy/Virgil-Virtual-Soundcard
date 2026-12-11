@@ -1,4 +1,35 @@
-<p align="center"><img src="branding/virgil-256.png" width="160" alt="Virgil logo: a flame of audio meter bars inside a laurel wreath"></p>
+<p align="center"><img src="branding/virgil-256.png" width="160" alt="Audio Kolektyw logo: neon AK inside a ring of glowing meter lights"></p>
+
+# Audio Kolektyw Controller
+
+Wirtualna karta dźwiękowa Dante dla macOS (oraz Windows i Linux) w wersji
+Audio Kolektyw. To zmodyfikowany
+[Virgil Virtual Soundcard](https://github.com/Audbol/Virgil-Virtual-Soundcard)
+(z forka [Bio00](https://github.com/Bio00/Virgil-Virtual-Soundcard), wydanie
+0.9.4bio), zbudowany na [Inferno](https://github.com/teodly/inferno).
+Licencja: GPLv3, szczegóły i atrybucja w [NOTICE.md](NOTICE.md).
+
+What is renamed (macOS):
+
+| | Virgil | Audio Kolektyw Controller |
+|---|---|---|
+| App | `Audio Kolektyw Controller.app` | `Audio Kolektyw Controller.app` (`pl.audiokolektyw.control`) |
+| Core Audio driver | `AudioKolektyw.driver` | `AudioKolektyw.driver` (`pl.audiokolektyw.audio.plugin`, own factory UUID) |
+| Service | `pl.audiokolektyw.virgild` | `pl.audiokolektyw.virgild` |
+| Files | `/Library/Application Support/Virgil` | `/Library/Application Support/AudioKolektyw` |
+| Logs | `/Library/Logs/Virgil` | `/Library/Logs/AudioKolektyw` |
+| Dante Controller name | `Virgil-<computer>` | `AudioKolektyw-<computer>`, manufacturer "Audio Kolektyw" |
+| Package | `pl.audiokolektyw.soundcard` | `pl.audiokolektyw.soundcard` |
+
+The installer stops an installed original Virgil service (both would use the
+same Dante ports). Internal names (the `virgild` binary, `virgil.conf`, source
+files) stay, so upstream Virgil updates still merge cleanly.
+
+The documentation below is the original Virgil description; in this build the
+names are the ones in the table above.
+
+---
+
 
 # Virgil: a low-latency virtual soundcard for Dante® networks
 
@@ -15,14 +46,14 @@ route it like any other device, and your audio apps see an ordinary soundcard:
 | macOS 11+ | Core Audio AudioServerPlugIn | "Virgil Virtual Soundcard" system device |
 | Linux, Raspberry Pi | ALSA plugin          | `virgil` ALSA device (REAPER, JACK, PipeWire, aplay, …) |
 
-<p align="center"><img src="docs/virgil-control.png" width="520" alt="Virgil Control: device name, clock locked to the Dante leader, level meters for the channels from and to the network, and Settings and Restart engine buttons"></p>
+<p align="center"><img src="docs/virgil-control.png" width="520" alt="Audio Kolektyw Controller: device name, clock locked to the Dante leader, level meters for the channels from and to the network, and Settings and Restart engine buttons"></p>
 
 **What you get**
 
 - Up to 128 channels each way at 44.1–96 kHz, routed in Dante Controller like
   any other device, with receive and transmit latency down to a few
   milliseconds.
-- **Virgil Control**, a native app on every platform (tray / menu bar icon,
+- **Audio Kolektyw Controller**, a native app on every platform (tray / menu bar icon,
   meters, clock state, settings, dropout diagnostics, channel names, the
   configuration file), plus a web panel that other computers can open too
   (*Allow remote access*, password protected; off by default).
@@ -41,7 +72,7 @@ route it like any other device, and your audio apps see an ordinary soundcard:
 - Follows the Dante clock leader (PTPv1), or leads the clock itself when
   there is no Dante hardware.
 - Several apps can play at once; they are mixed.
-- **Stop / Start** in Virgil Control takes Virgil off the Dante network
+- **Stop / Start** in Audio Kolektyw Controller takes Virgil off the Dante network
   completely and brings it back; a stopped Virgil stays stopped across
   restarts until you start it again.
 - Installers for Windows, macOS, Debian/Ubuntu, Fedora and a one-step
@@ -62,7 +93,7 @@ is vendored in `third_party/inferno` with a few patches; see its README.
 ## Using it with Dante Controller
 
 1. Install Virgil and start it (the installers run it as a service).
-2. In **Virgil Control**, pick the network interface your Dante network is on.
+2. In **Audio Kolektyw Controller**, pick the network interface your Dante network is on.
 3. In **Dante Controller**, the computer appears as a device called
    **Virgil-<computer name>** (rename it in Settings). Its receive channels
    appear in the routing grid. Subscribe them to any Dante transmitter, and
@@ -72,10 +103,10 @@ is vendored in `third_party/inferno` with a few patches; see its README.
 Clocking: Virgil follows the Dante clock leader (PTPv1, as Dante uses). If no
 other Dante device provides a clock, for example when Virgil machines only
 talk to each other, tick *Become clock leader when no Dante device provides
-one* in Virgil Control's settings on one of them (`master_capable = true` in
+one* in Audio Kolektyw Controller's settings on one of them (`master_capable = true` in
 `[ptp]`).
 
-Stop / Start: *Stop* in Virgil Control (or the tray / menu bar menu, or the
+Stop / Start: *Stop* in Audio Kolektyw Controller (or the tray / menu bar menu, or the
 browser panel) takes Virgil off the network: no Dante device, no network
 ports in use. The service keeps running so the controls keep working, and
 the choice is saved as `enabled = false` in `[device]`, so Virgil stays
@@ -125,7 +156,7 @@ devices:
 
 The change is written to the configuration file as if made in Virgil
 Control's Settings, so it stays after a restart. Encoding shows 24-bit
-(the only one Virgil sends); Factory Reset is ignored (Virgil Control resets
+(the only one Virgil sends); Factory Reset is ignored (Audio Kolektyw Controller resets
 Virgil's settings).
 
 ## Architecture
@@ -205,12 +236,12 @@ desktop; raise the latencies if you hear dropouts.
 connections for `/Library/Application Support/Virgil/virgild` (Dante clock and control traffic);
 with the firewall off it changes nothing, and `uninstall.sh` removes the
 entry again. With the portable zip, allow *virgild* when macOS asks. On first
-start Virgil Control asks to show notifications (service stopped, Dante clock
+start Audio Kolektyw Controller asks to show notifications (service stopped, Dante clock
 lost).
 
-## Virgil Control
+## Audio Kolektyw Controller
 
-Virgil Control is a native app on every platform, with the same window: the
+Audio Kolektyw Controller is a native app on every platform, with the same window: the
 device name and address, the clock state, level meters for every channel from
 the network (on top) and to the network (below), the apps that are playing,
 how many dropouts the last hour had, and *Dropouts…*, *Settings…* and
@@ -220,7 +251,7 @@ how many dropouts the last hour had, and *Dropouts…*, *Settings…* and
   Windows. Right-click the icon for *Settings…*, *Desktop audio…*, *Restart
   audio engine*, *Open log*, *Start with Windows* and *Quit*. *Desktop
   audio…* brings Windows programs' sound to Dante (see below).
-- **macOS:** lives in the menu bar (*Virgil Control* in Applications).
+- **macOS:** lives in the menu bar (*Audio Kolektyw Controller* in Applications).
   The menu has the same entries plus *Start at login*; the log opens in
   Console. *Desktop audio…* (window footer and menu) brings the Mac's apps'
   sound to Dante (see below, macOS 14.2 or later for capture).
@@ -264,7 +295,7 @@ at the releases of the repository the build comes from
 (`tools/control_common/update_check.cpp`). When a newer one is out, *Download
 and Install* downloads its installer, checks it against the SHA-256 GitHub
 publishes, asks for an administrator's password, installs it and reopens
-Virgil Control; audio on the Mac stops for a few seconds. A portable copy
+Audio Kolektyw Controller; audio on the Mac stops for a few seconds. A portable copy
 opens the release page instead. The app also checks once a day at start and
 only speaks up when there is one.
 
@@ -293,7 +324,7 @@ two ticks + 1.5 ms, i.e. 3.5 ms at the 1 ms tick.
 computer as you normally do, with a Dante device receiving Virgil's channels.
 While packets go out, Virgil records the latest wakeup of its sending thread.
 After 30 minutes of sending, Settings (next to *Transmit latency*, in every
-Virgil Control app and the web panel) and *Dropouts and diagnostics* show a
+Audio Kolektyw Controller app and the web panel) and *Dropouts and diagnostics* show a
 suggestion: send delay + the latest wakeup seen + 1 ms of margin, rounded up
 to 0.5 ms, between the minimum and 40 ms:
 
@@ -349,7 +380,7 @@ configuration file.
 
 The classic send delay (two ticks + 0.5 ms) assumes 32-frame packets and
 leaves 1 ms for the sending thread to wake late. These settings bring the
-transmit latency down to about 1 ms. In Virgil Control's Settings (and the
+transmit latency down to about 1 ms. In Audio Kolektyw Controller's Settings (and the
 web panel): *Mixing tick* 0.25 or 0.125 ms, *Network packets* Short or Very
 short, then the transmit latency (its minimum follows them). In the
 configuration file, in `[device]`:
@@ -365,7 +396,7 @@ configuration file, in `[device]`:
   automatic: 0.3 ms with short packets, 1 ms otherwise). The smallest
   transmit latency is the send delay plus this.
 
-Virgil Control and the web panel follow these for the minimum and the
+Audio Kolektyw Controller and the web panel follow these for the minimum and the
 presets. In this mode the transmit latency suggestion uses 0.25 ms of margin
 over the worst wakeup it saw and 0.125 ms steps: let it watch a long, busy
 session before trusting it, and raise the latency at the first dropout in
@@ -545,11 +576,11 @@ waits for the network if the service starts at boot before the network is up.
 
 ### Desktop audio (Windows)
 
-*Desktop audio…* in Virgil Control (window footer and tray menu) sends sound
+*Desktop audio…* in Audio Kolektyw Controller (window footer and tray menu) sends sound
 from Windows programs — a browser, Spotify, system sounds — to Virgil's Dante
 transmit channels, and can play Dante receive channels on a Windows output
 device. There is no driver to install and no third-party software (no virtual
-cable): Virgil Control records the audio with Windows' own loopback capture,
+cable): Audio Kolektyw Controller records the audio with Windows' own loopback capture,
 in your user session, while it runs (it starts with Windows).
 
 Sources (*Add…*), each to a stereo pair of transmit channels or, mixed to mono,
@@ -562,7 +593,7 @@ to one channel; sources on the same channels are mixed:
   the processes it starts. The list shows the apps that have played sound;
   any name can be typed. Apps that are not running are picked up when they
   start. Needs Windows 10 version 2004 or later.
-- **All apps except Virgil:** everything, without what Virgil Control itself
+- **All apps except Virgil:** everything, without what Audio Kolektyw Controller itself
   plays, so listening to Dante on the same PC does not echo back into Dante.
   Windows 10 version 2004 or later.
 
@@ -625,7 +656,7 @@ the PC clock.
 
 ### Desktop audio (Linux)
 
-The same feature on Linux desktops (Virgil Control for Linux, *Desktop
+The same feature on Linux desktops (Audio Kolektyw Controller for Linux, *Desktop
 audio…* in the window footer and tray menu): sound from apps to Virgil's
 transmit channels, and receive channels to an output device, with no driver
 and no virtual cable. It uses the PulseAudio client library, which talks to
@@ -641,7 +672,7 @@ says that desktop audio needs PulseAudio or PipeWire.
   show it (`Firefox`, `Spotify`) or its program file (`firefox`). The list
   shows the apps that have a stream open now; streams the app opens later
   (the next video, the next track) are picked up as they appear.
-- **All apps except Virgil:** every app's streams, without Virgil Control's
+- **All apps except Virgil:** every app's streams, without Audio Kolektyw Controller's
   own (and without what plays on a sink whose name contains "virgil").
 - **Audio interface inputs:** inputs of an audio interface (any PulseAudio /
   PipeWire *source* that is not a monitor), one transmit channel each:
@@ -678,13 +709,13 @@ hear captured apps only through Dante, play them on a virtual output:
 `~/.config/virgil/desktop-audio.conf` (`$XDG_CONFIG_HOME`), the same format as
 on Windows, with sink names as device ids and app names for `app`.
 
-`VIRGIL_DA_DEBUG=1` in Virgil Control's environment adds the resampler
+`VIRGIL_DA_DEBUG=1` in Audio Kolektyw Controller's environment adds the resampler
 bridges' fill level and counters to the status texts.
 
 ### Desktop audio (macOS)
 
-The same feature in Virgil Control for macOS (*Desktop audio…* in the window
-footer and the menu bar menu; `"Virgil Control.app/Contents/MacOS/Virgil
+The same feature in Audio Kolektyw Controller for macOS (*Desktop audio…* in the window
+footer and the menu bar menu; `"Audio Kolektyw Controller.app/Contents/MacOS/Virgil
 Control" --desktop-audio` opens the window directly): sound from apps to
 Virgil's transmit channels, and receive channels to an output device, with no
 driver and no virtual cable. Capture uses Core Audio *process taps*, which
@@ -697,13 +728,13 @@ output device part works, and the window says why.
   (`com.spotify.client`), with its helper processes (a browser's audio
   process counts as the browser). The list shows the apps playing sound now;
   the app is picked up again when it restarts or opens new audio processes.
-- **All apps except Virgil:** every app, without Virgil Control itself and
+- **All apps except Virgil:** every app, without Audio Kolektyw Controller itself and
   without apps that play on Virgil's own device (so nothing echoes back into
   Dante).
 - **Audio interface inputs** (any macOS version): inputs of an audio
   interface or any other recording device, one transmit channel each (inputs
   *first*.. → transmit channels *channel*..), read directly with an IOProc on
-  the device (128-frame buffer asked for, for Virgil Control only), across
+  the device (128-frame buffer asked for, for Audio Kolektyw Controller only), across
   the device's input streams whether interleaved or not. *Default input
   device* follows System Settings › Sound. macOS asks once whether Virgil
   Control may use the microphone (that permission covers every audio input);
@@ -716,10 +747,10 @@ others, across the device's output streams), with a small buffer as for
 inputs. Inputs and outputs of the same interface together are normal (no echo
 warning).
 
-The first time a source captures, macOS asks whether Virgil Control may
+The first time a source captures, macOS asks whether Audio Kolektyw Controller may
 record this computer's audio. If that was refused, captured audio is silent
 (macOS gives no error): the source's status then says so while its app plays.
-Allow Virgil Control in System Settings › Privacy & Security › *Screen &
+Allow Audio Kolektyw Controller in System Settings › Privacy & Security › *Screen &
 System Audio Recording* (on macOS 15 and later under *System Audio Recording
 Only*) and turn the source off and on. Captured audio keeps playing on its
 device as usual (taps do not mute it).
@@ -819,8 +850,8 @@ Configuration reference: [`config/virgil.conf.example`](config/virgil.conf.examp
 | Windows installer | In use on Windows 11; also run silently under Wine in development |
 | ASIO driver | In use with REAPER on Windows 11; test host under Wine |
 | Raspberry Pi (arm64) | In use with REAPER on a Raspberry Pi (64-bit Raspberry Pi OS); unit and loopback tests also run under QEMU in CI |
-| CoreAudio driver, macOS `.pkg`, Virgil Control for macOS | Built by CI on macOS; **not yet run on a real Mac** |
-| Virgil Control (Linux / Pi) | Run under X11 with a live daemon: meters, settings dialog and apply |
+| CoreAudio driver, macOS `.pkg`, Audio Kolektyw Controller for macOS | Built by CI on macOS; **not yet run on a real Mac** |
+| Audio Kolektyw Controller (Linux / Pi) | Run under X11 with a live daemon: meters, settings dialog and apply |
 | Desktop audio (Linux) | `tests/desktop_audio_e2e.sh`: a private PulseAudio with null sinks and a free-running `virgild`; a tone from the default device, from one named app and from all apps arrives on the mapped transmit channels only; a round trip device → Virgil → receive channels → another device measures the latency (about 117 ms both ways); with Virgil's clock 150 ppm off, both bridges follow it; inputs 2-3 of a 4-channel pipe source (the "interface") arrive exactly on transmit channels 5-6, about 23 ms after they were written; receive channels 2-5 arrive exactly on outputs 3-6 of a 6-channel null sink (read back with `parec`), the other outputs silent, about 30 ms after their Dante media time (Virgil's 10 ms receive latency included). The engine itself: `ctest` (`desktop_audio`, against a fake sound system, including an 8-input interface to transmit channels 3-10 and receive channels to outputs 3-6 of an 8-output one) |
 | Desktop audio (macOS) | `ctest` (`desktop_audio_coreaudio`, macOS only): the Core Audio backend lists output devices and playing apps, reports app capture exactly when macOS is 14.2 or later, lists recording devices with their input counts, refuses unknown devices and outputs a device does not have, and opens, runs and closes a render stream on the default output (skipped without one). Process taps themselves need the recording permission, so they are tested by hand |
 

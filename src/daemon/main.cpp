@@ -1,4 +1,4 @@
-// virgild - Virgil virtual soundcard daemon.
+// virgild - Audio Kolektyw virtual soundcard daemon.
 #include <atomic>
 #include <csignal>
 #include <cstdio>
@@ -72,7 +72,7 @@ void usage() {
   std::printf(
       "usage: virgild [options]\n"
       "  -c, --config FILE     configuration file (default: the installed virgil.conf if\n"
-      "                        present, else built-in defaults: 8x8 channels named Virgil)\n"
+      "                        present, else built-in defaults: 8x8 channels named AudioKolektyw)\n"
       "  -i, --interface IF    network interface name or IPv4 address\n"
       "  -n, --name NAME       device name\n"
       "      --free-run        do not use PTP; run on the local clock\n"
@@ -175,12 +175,12 @@ int run_daemon(virgil::DaemonContext& ctx, void (*on_started)()) {
       std::lock_guard<std::mutex> l(ctx.mutex);
       cfg = ctx.cfg;
     }
-    // Stopped (Stop in Virgil Control): no engine, nothing on the network,
+    // Stopped (Stop in Audio Kolektyw Controller): no engine, nothing on the network,
     // until Start (a reload with enabled = true).
     const bool stopped = !cfg.enabled;
     if (stopped) {
-      VIRGIL_LOG_INFO("Virgil is stopped: the audio engine is off and Virgil is not on the Dante network "
-                      "(Start in Virgil Control starts it again)");
+      VIRGIL_LOG_INFO("Audio Kolektyw is stopped: the audio engine is off and Audio Kolektyw is not on the Dante network "
+                      "(Start in Audio Kolektyw Controller starts it again)");
       set_status("stopped");
       mark_run(virgil::kRunStoppedByUser);
     }
@@ -247,7 +247,7 @@ int run_daemon(virgil::DaemonContext& ctx, void (*on_started)()) {
         uint32_t now_addr = 0;
         const bool have = interface_address(cfg.interface, &now_addr);
         // Automatic: restart only when the address is gone from every
-        // interface (a better adapter appearing does not move Virgil).
+        // interface (a better adapter appearing does not move Audio Kolektyw).
         const bool ok = cfg.interface.empty() ? address_present(addr) : have && now_addr == addr;
         if (ok) {
           addr_gone_s = 0;
@@ -287,7 +287,7 @@ int run_daemon(virgil::DaemonContext& ctx, void (*on_started)()) {
             std::string why = keep.empty() ? std::string() : virgil::channel_name_problem(keep);
             if (why.empty()) virgil::validate_config(&check, &why);
             if (!why.empty()) {
-              VIRGIL_LOG_WARN("%s channel %u renamed from the network to a name Virgil cannot keep (%s); not saved",
+              VIRGIL_LOG_WARN("%s channel %u renamed from the network to a name Audio Kolektyw cannot keep (%s); not saved",
                               rn.tx ? "transmit" : "receive", rn.index + 1, why.c_str());
               continue;
             }
@@ -303,7 +303,7 @@ int run_daemon(virgil::DaemonContext& ctx, void (*on_started)()) {
             VIRGIL_LOG_WARN("could not save the channel name: %s", err.c_str());
         }
         // Settings changed in Dante Controller's Device Config: saved like a
-        // Settings change in Virgil Control, then the engine restarts with them.
+        // Settings change in Audio Kolektyw Controller, then the engine restarts with them.
         bool remote_reload = false;
         for (const auto& rs : engine->take_remote_settings()) {
           if (rs.kind == VG_SETTING_REBOOT) {
@@ -314,7 +314,7 @@ int run_daemon(virgil::DaemonContext& ctx, void (*on_started)()) {
             continue;
           }
           if (rs.kind == VG_SETTING_IDENTIFY) {
-            VIRGIL_LOG_INFO("Dante Controller asked Virgil to identify itself");
+            VIRGIL_LOG_INFO("Dante Controller asked Audio Kolektyw to identify itself");
             ctx.diag.note(virgil::Diagnostics::Kind::Service, "Identify from Dante Controller", virgil::wall_ms());
             continue;
           }
@@ -358,7 +358,7 @@ int run_daemon(virgil::DaemonContext& ctx, void (*on_started)()) {
           }
           if (!path.empty()) {
             if (virgil::set_config_value(path, "device", "name", new_name, &err)) {
-              VIRGIL_LOG_INFO("Dante Controller renamed Virgil to \"%s\"; saved to %s, restarting the audio engine",
+              VIRGIL_LOG_INFO("Dante Controller renamed Audio Kolektyw to \"%s\"; saved to %s, restarting the audio engine",
                               new_name.c_str(), path.c_str());
               ctx.diag.note(virgil::Diagnostics::Kind::Service,
                             "Renamed in Dante Controller to " + new_name + " (audio engine restarted)",
@@ -467,7 +467,7 @@ void WINAPI service_ctrl(DWORD ctrl) {
 }
 
 void WINAPI service_main(DWORD, LPSTR*) {
-  g_svc = RegisterServiceCtrlHandlerA("Virgil", service_ctrl);
+  g_svc = RegisterServiceCtrlHandlerA("AudioKolektyw", service_ctrl);
   if (!g_svc) return;
   report_service(SERVICE_START_PENDING);
   VIRGIL_LOG_INFO("service: starting (pid %lu)", GetCurrentProcessId());
@@ -556,8 +556,8 @@ int main(int argc, char** argv) {
   g_ctx.overrides = [=](virgil::Config& c) {
     if (!iface_override.empty()) c.interface = iface_override;
     if (!name_override.empty()) c.device_name = name_override;
-    // Every installation starts out as "Virgil"; two of them on one network
-    // conflict in Dante Controller, so the stock name means Virgil-<host>.
+    // Every installation starts out as "AudioKolektyw"; two of them on one network
+    // conflict in Dante Controller, so the stock name means AudioKolektyw-<host>.
     else if (c.device_name == virgil::kStockDeviceName) c.device_name = virgil::host_device_name();
     if (free_run) c.clock = "free";
     if (latency) c.latency_us = latency;
@@ -568,7 +568,7 @@ int main(int argc, char** argv) {
   if (!config_path.empty() && name_override.empty() && cfg.device_name != virgil::kStockDeviceName) {
     std::string err;
     if (virgil::replace_stock_name(config_path, cfg.device_name, &err))
-      VIRGIL_LOG_INFO("device name set to %s (was the stock name Virgil)", cfg.device_name.c_str());
+      VIRGIL_LOG_INFO("device name set to %s (was the stock name Audio Kolektyw)", cfg.device_name.c_str());
     else if (!err.empty())
       VIRGIL_LOG_WARN("could not save device name %s: %s", cfg.device_name.c_str(), err.c_str());
   }
@@ -579,7 +579,7 @@ int main(int argc, char** argv) {
 
   if (service) {
 #if defined(_WIN32)
-    SERVICE_TABLE_ENTRYA table[] = {{const_cast<char*>("Virgil"), service_main}, {nullptr, nullptr}};
+    SERVICE_TABLE_ENTRYA table[] = {{const_cast<char*>("AudioKolektyw"), service_main}, {nullptr, nullptr}};
     if (!StartServiceCtrlDispatcherA(table)) {
       std::fprintf(stderr, "--service must be started by the service control manager\n");
       return 1;

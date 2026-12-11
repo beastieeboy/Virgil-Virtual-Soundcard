@@ -57,7 +57,7 @@ if [ "$what" = portable ]; then
 		-DCMAKE_EXE_LINKER_FLAGS="$static" -DCMAKE_MODULE_LINKER_FLAGS="$static"
 	cmake --build $b -j
 	version=$(sed -n 's/^CMAKE_PROJECT_VERSION:STATIC=//p' $b/CMakeCache.txt)
-	name="Virgil-$version-linux-$tarch"
+	name="AudioKolektyw-$version-linux-$tarch"
 	port="$b/$name"
 	rm -rf "$port" && mkdir -p "$port"
 	cp $b/virgild $b/virgil-control $b/virgil-latency-probe \

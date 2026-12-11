@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.4-ak1 (2026-12-11) — Audio Kolektyw Controller
+- **Renamed to Audio Kolektyw Controller** (based on Virgil 0.9.4bio): app `Audio Kolektyw Controller.app`, Core Audio driver `AudioKolektyw.driver` with its own factory UUID, bundle and package identifiers `pl.audiokolektyw.*`, service `pl.audiokolektyw.virgild`, files in `/Library/Application Support/AudioKolektyw` and `/Library/Logs/AudioKolektyw`, shared memory `/akolektyw-soundcard`.
+- **Dante Controller name** `AudioKolektyw-<computer>` (computer name cut to 17 characters to stay within Dante's 31), manufacturer "Audio Kolektyw", model "Audio Kolektyw Virtual Soundcard".
+- **New logo and look**: neon "AK" in a ring of glowing meter lights; the status window and web panel use a dark navy theme with glowing meters, status lights and buttons.
+- The macOS installer stops an installed original Virgil service (same Dante ports). Updates are checked at beastieeboy/Virgil-Virtual-Soundcard.
+
 ## 0.9.4bio (2026-12-11)
 - **macOS: new Settings window.** One tab per subject (audio and network, latency, clock and system, remote access); the old dialog was taller than a laptop screen and cut its buttons.
 - **Short receive latencies ask for short packets.** Virgil always asked a transmitter for its longest packets (32 frames, 0.67 ms), most of a 1 ms receive latency. Below 2 ms it now asks for at most a third of the latency (16 frames at 1 ms, 8 at 0.5 ms), within what the transmitter offers (`rx_short_packets = false` turns it off; the log says what was asked for). More packets per second at those latencies; nothing changes from 2 ms up. Not yet tried with Dante hardware.

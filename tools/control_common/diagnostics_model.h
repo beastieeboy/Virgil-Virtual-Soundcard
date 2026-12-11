@@ -1,4 +1,4 @@
-// Virgil Control (all platforms): the "Dropouts and diagnostics" window's
+// Audio Kolektyw Controller (all platforms): the "Dropouts and diagnostics" window's
 // content, read from virgild's /api/diagnostics, ready to draw: headline,
 // "since" line, the last hour per minute by category, hints and events.
 // Times are formatted here in local time, so every app shows the same text.

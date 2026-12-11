@@ -4,7 +4,7 @@
 set -eu
 deb=${1:?usage: build-installer.sh PACKAGE.deb [OUT]}
 version=$(dpkg-deb -f "$deb" Version)
-out=${2:-$(dirname "$deb")/Virgil-$version-raspberry-pi-installer.sh}
+out=${2:-$(dirname "$deb")/AudioKolektyw-$version-raspberry-pi-installer.sh}
 here=$(dirname "$0")
 sed "s/@VERSION@/$version/g" "$here/installer.sh" >"$out"
 # Base64 keeps the whole file valid text, so a text editor opens it (and

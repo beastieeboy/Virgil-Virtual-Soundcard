@@ -1,4 +1,4 @@
-// C interface of the Virgil <-> Inferno bridge (bridge/src/lib.rs).
+// C interface of the Audio Kolektyw <-> Inferno bridge (bridge/src/lib.rs).
 #pragma once
 
 #include <stdint.h>

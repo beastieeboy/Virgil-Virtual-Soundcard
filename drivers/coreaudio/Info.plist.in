@@ -5,13 +5,13 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>English</string>
 	<key>CFBundleExecutable</key>
-	<string>VirgilAudio</string>
+	<string>AudioKolektyw</string>
 	<key>CFBundleIdentifier</key>
-	<string>org.virgil.audio.plugin</string>
+	<string>pl.audiokolektyw.audio.plugin</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>VirgilAudio</string>
+	<string>AudioKolektyw</string>
 	<key>CFBundlePackageType</key>
 	<string>BNDL</string>
 	<key>CFBundleShortVersionString</key>
@@ -20,14 +20,14 @@
 	<string>@PROJECT_VERSION@</string>
 	<key>CFPlugInFactories</key>
 	<dict>
-		<key>7C4E8B1A-3D52-4F6B-9A0E-5D2C8F1B3E47</key>
+		<key>E44450A3-938D-428D-B531-F5FF0CD70440</key>
 		<string>VIRGIL_Create</string>
 	</dict>
 	<key>CFPlugInTypes</key>
 	<dict>
 		<key>443ABAB8-E7B3-491A-B985-BEB9187030DB</key>
 		<array>
-			<string>7C4E8B1A-3D52-4F6B-9A0E-5D2C8F1B3E47</string>
+			<string>E44450A3-938D-428D-B531-F5FF0CD70440</string>
 		</array>
 	</dict>
 	<key>AudioServerPlugIn_Network</key>

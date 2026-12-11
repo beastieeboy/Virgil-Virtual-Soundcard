@@ -43,16 +43,16 @@ bool Client::open(const std::string& name) {
   if (!ok && name.empty()) ok = shm_.open(kFallbackShmName);
 #endif
   if (!ok) {
-    open_error_ = found_any ? "the Virgil soundcard is not initialised (no valid header): restart the Virgil service"
-                            : "Virgil is not running: start the Virgil service, or press Start in Virgil Control "
-                              "if Virgil is stopped (its audio engine may also have failed to start - see Virgil "
+    open_error_ = found_any ? "the Audio Kolektyw soundcard is not initialised (no valid header): restart the Audio Kolektyw service"
+                            : "Audio Kolektyw is not running: start the Audio Kolektyw service, or press Start in Audio Kolektyw Controller "
+                              "if Audio Kolektyw is stopped (its audio engine may also have failed to start - see Audio Kolektyw "
                               "Control)";
     return false;
   }
   auto* h = static_cast<ShmHeader*>(shm_.data());
   if (shm_.size() < kShmHeaderBytes) {
     shm_.close();
-    open_error_ = "the Virgil soundcard is too small (truncated shared memory): restart the Virgil service";
+    open_error_ = "the Audio Kolektyw soundcard is too small (truncated shared memory): restart the Audio Kolektyw service";
     return false;
   }
   // Any local user can write the header: take one copy of the layout and
@@ -79,14 +79,14 @@ bool Client::open(const std::string& name) {
   }
   if (v.magic != kShmMagic) {
     shm_.close();
-    open_error_ = "the Virgil soundcard has no valid header: restart the Virgil service";
+    open_error_ = "the Audio Kolektyw soundcard has no valid header: restart the Audio Kolektyw service";
     return false;
   }
   if (v.version != kShmVersion) {
     shm_.close();
     // Kept under ASIO's 123-character error message limit.
-    open_error_ = "Virgil service and driver versions differ (soundcard layout " + std::to_string(v.version) +
-                  ", driver needs " + std::to_string(kShmVersion) + "): reinstall Virgil, or restart the computer";
+    open_error_ = "Audio Kolektyw service and driver versions differ (soundcard layout " + std::to_string(v.version) +
+                  ", driver needs " + std::to_string(kShmVersion) + "): reinstall Audio Kolektyw, or restart the computer";
     return false;
   }
   if (v.total_bytes > shm_.size() || v.ring == 0 ||
@@ -94,7 +94,7 @@ bool Client::open(const std::string& name) {
       shm_total_bytes(v.ring, v.tx, v.rx) > shm_.size() || v.rate == 0 || v.rate > 384000 || v.period == 0 ||
       v.period >= v.ring / 4 || v.rx_lat >= v.ring / 4 || v.tx_lead >= v.ring / 4) {
     shm_.close();
-    open_error_ = "the Virgil soundcard reports an invalid layout: restart the Virgil service";
+    open_error_ = "the Audio Kolektyw soundcard reports an invalid layout: restart the Audio Kolektyw service";
     return false;
   }
   hdr_ = h;

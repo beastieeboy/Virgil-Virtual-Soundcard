@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Desktop audio end to end on Linux, with a private PulseAudio server (null
 # sinks, nothing audible) and a free-running virgild:
-#   1. everything the default output plays -> Virgil transmit channels 3 + 4
+#   1. everything the default output plays -> Audio Kolektyw transmit channels 3 + 4
 #   2. one app (a named paplay) -> transmit channel 1 (mono)
 #   3. all apps (two players on two devices) -> channels 1 + 2
-#   4. round trip device -> Virgil -> loop back -> receive channels -> another
+#   4. round trip device -> Audio Kolektyw -> loop back -> receive channels -> another
 #      device, with the latency of tone bursts
-#   5. the same with Virgil's media clock 150 ppm fast (drift following)
+#   5. the same with Audio Kolektyw's media clock 150 ppm fast (drift following)
 #   6. an audio interface's inputs 2 + 3 (of a 4-channel pipe source this
 #      script's harness feeds) -> transmit channels 5 + 6: exact values, latency
 #   7. receive channels 2-5 -> outputs 3-6 of a 6-channel "interface" (a null
@@ -111,12 +111,12 @@ run "all apps (440 Hz + 1 kHz) -> tx 1 + 2" "$harness" tx --shm "$shm" --source 
 stop_players
 
 (sleep 4; exec paplay --latency-msec=20 "$work/bursts.wav") & pids+=($!)
-run "round trip speakers -> Virgil -> headphones (latency)" "$harness" loop --source device:speakers \
+run "round trip speakers -> Audio Kolektyw -> headphones (latency)" "$harness" loop --source device:speakers \
   --out headphones --measure speakers --seconds 24
 stop_players
 
 play "$work/tone1k.wav"
-VIRGIL_DA_DEBUG=1 run "drift: Virgil's clock +150 ppm, 60 s" "$harness" loop --source device:speakers --out headphones \
+VIRGIL_DA_DEBUG=1 run "drift: Audio Kolektyw's clock +150 ppm, 60 s" "$harness" loop --source device:speakers --out headphones \
   --ppm 150 --seconds 60
 grep -E "source 1|output:" "$work/step.log" | tail -2
 stop_players

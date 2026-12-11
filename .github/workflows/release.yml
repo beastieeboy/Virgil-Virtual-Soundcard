@@ -24,7 +24,7 @@ on:
         type: boolean
         default: false
       suffix:
-        description: "Mark a patched build: appended to the version Virgil shows (e.g. -dcfix); empty = none"
+        description: "Mark a patched build: appended to the version Audio Kolektyw shows (e.g. -dcfix); empty = none"
         required: false
         default: ""
 
@@ -116,7 +116,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: .github/apt-install.sh g++-mingw-w64-x86-64 nsis zip
       - run: rustup target add x86_64-pc-windows-gnu
-      - name: Fetch the Steinberg ASIO SDK (not redistributed with Virgil)
+      - name: Fetch the Steinberg ASIO SDK (not redistributed with Audio Kolektyw)
         run: |
           curl -fsSL -o asiosdk.zip https://www.steinberg.net/asiosdk
           unzip -q asiosdk.zip -d asio
@@ -247,5 +247,5 @@ jobs:
           fi
           gh release create "$TAG" dist/* \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Virgil $TAG" --notes-file "$notes" --generate-notes \
+            --title "Audio Kolektyw $TAG" --notes-file "$notes" --generate-notes \
             $prerelease $draft

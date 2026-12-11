@@ -30,10 +30,10 @@ constexpr size_t kChannelNameBytes = 32;  // ASIO's limit, NUL included
 #if defined(_WIN32)
 // The service creates a Global section visible to every session; a virgild
 // started from an unprivileged console falls back to the Local namespace.
-constexpr const char* kDefaultShmName = "Global\\VirgilSoundcard";
-constexpr const char* kFallbackShmName = "Local\\VirgilSoundcard";
+constexpr const char* kDefaultShmName = "Global\\AudioKolektywSoundcard";
+constexpr const char* kFallbackShmName = "Local\\AudioKolektywSoundcard";
 #else
-constexpr const char* kDefaultShmName = "/virgil-soundcard";
+constexpr const char* kDefaultShmName = "/akolektyw-soundcard";
 #endif
 
 enum DaemonState : uint32_t {
@@ -43,8 +43,8 @@ enum DaemonState : uint32_t {
   kStatePtpMaster = 3,
 };
 
-// ShmHeader::run_state: whether Virgil is meant to be running. `state` alone
-// cannot tell Stop in Virgil Control (the soundcard should go away) from an
+// ShmHeader::run_state: whether Audio Kolektyw is meant to be running. `state` alone
+// cannot tell Stop in Audio Kolektyw Controller (the soundcard should go away) from an
 // engine restart for a settings change (it should stay).
 enum RunState : uint32_t {
   kRunUnknown = 0,  // older daemon, or the engine has not started yet

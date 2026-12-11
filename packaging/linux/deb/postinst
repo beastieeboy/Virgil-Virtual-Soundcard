@@ -6,9 +6,9 @@ if [ "$1" = "configure" ]; then
 	if ! getent passwd virgil >/dev/null 2>&1; then
 		nologin=$(command -v nologin 2>/dev/null || echo /bin/false)
 		useradd --system --user-group --home-dir /var/lib/virgil --no-create-home \
-			--shell "$nologin" --comment "Virgil virtual soundcard" virgil >/dev/null 2>&1 || true
+			--shell "$nologin" --comment "Audio Kolektyw virtual soundcard" virgil >/dev/null 2>&1 || true
 	fi
-	# The configuration is not a dpkg conffile: Virgil itself rewrites it
+	# The configuration is not a dpkg conffile: Audio Kolektyw itself rewrites it
 	# (renames, Stop/Start, settings), which would make dpkg ask about it on
 	# every upgrade. It is created from the shipped default only when missing,
 	# so upgrades never touch it. (Older packages shipped it as a conffile;

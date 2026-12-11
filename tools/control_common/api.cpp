@@ -288,7 +288,7 @@ std::string HttpResult::header(const char* name) const {
 }
 
 std::string http_error(const HttpResult& r) {
-  if (!r.status) return "Could not reach the Virgil service.";
+  if (!r.status) return "Could not reach the Audio Kolektyw service.";
   Json j;
   if (parse_json(r.body, &j) && !j["error"].str().empty()) return valid_utf8(j["error"].str());
   return "HTTP " + std::to_string(r.status);
@@ -491,7 +491,7 @@ bool parse_status(const std::string& body, Status* st) {
   s.error = j["error"].str();
   s.config_path = j["config_path"].str();
   const Json& d = j["device"];
-  s.name = d["name"].str("Virgil");
+  s.name = d["name"].str("AudioKolektyw");
   s.address = d["address"].str();
   s.iface = d["interface"].str();
   s.rate = unsigned(d["sample_rate"].num(48000));

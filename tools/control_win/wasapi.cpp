@@ -721,7 +721,7 @@ HRESULT Capture::open_process(DWORD pid, bool include_tree, unsigned prefer_rate
     return HRESULT_FROM_WIN32(ERROR_PROC_NOT_FOUND);
   }
   // A process loopback client has no mix format of its own: ask for one
-  // (Windows converts), float at Virgil's rate first, the documented 44.1
+  // (Windows converts), float at Audio Kolektyw's rate first, the documented 44.1
   // kHz 16-bit last.
   struct Try {
     unsigned rate;

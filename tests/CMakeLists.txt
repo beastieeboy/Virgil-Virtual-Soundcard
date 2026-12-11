@@ -12,7 +12,7 @@ target_link_libraries(virgil_unit_tests PRIVATE virgil_net)
 add_test(NAME unit COMMAND virgil_unit_tests)
 
 # Desktop audio engine (Linux / macOS engine; built everywhere) against a fake
-# sound system and an in-process Virgil engine.
+# sound system and an in-process Audio Kolektyw engine.
 add_executable(virgil_desktop_audio_test desktop_audio_test.cpp
                ${CMAKE_SOURCE_DIR}/tools/control_common/desktop_audio_engine.cpp
                ${CMAKE_SOURCE_DIR}/tools/control_common/desktop_audio_settings.cpp)
@@ -51,5 +51,5 @@ add_executable(virgil_tone tone_tool.cpp)
 target_link_libraries(virgil_tone PRIVATE virgil_client)
 
 # Windows: checks desktop audio capture (WASAPI loopback, process loopback) on a
-# PC without Virgil; writes a WAV file. Not installed.
+# PC without Audio Kolektyw; writes a WAV file. Not installed.
 # (built from the top-level CMakeLists.txt, so release builds include it)

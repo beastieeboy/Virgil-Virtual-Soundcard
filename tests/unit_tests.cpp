@@ -389,7 +389,7 @@ TEST(config_parse) {
 
 TEST(config_stock_name_becomes_unique) {
   const std::string n = host_device_name();
-  CHECK(n.rfind("Virgil", 0) == 0 && n.size() <= 31);
+  CHECK(n.rfind("AudioKolektyw", 0) == 0 && n.size() <= 31);
   for (char ch : n) CHECK(std::isalnum(uint8_t(ch)) || ch == '-');
   Config c;
   std::string err;
@@ -411,11 +411,11 @@ TEST(config_stock_name_becomes_unique) {
     std::fclose(f);
     return s;
   };
-  write("# name = Virgil\r\n[device]\r\nname = \"Virgil\"\r\nrx_channels = 4\r\n[ptp]\r\nname = Virgil\r\n");
-  CHECK(replace_stock_name(path, "Virgil-host", &err));
-  CHECK(read() == "# name = Virgil\r\n[device]\r\nname = Virgil-host\r\nrx_channels = 4\r\n[ptp]\r\nname = Virgil\r\n");
+  write("# name = AudioKolektyw\r\n[device]\r\nname = \"AudioKolektyw\"\r\nrx_channels = 4\r\n[ptp]\r\nname = AudioKolektyw\r\n");
+  CHECK(replace_stock_name(path, "AudioKolektyw-host", &err));
+  CHECK(read() == "# name = AudioKolektyw\r\n[device]\r\nname = AudioKolektyw-host\r\nrx_channels = 4\r\n[ptp]\r\nname = AudioKolektyw\r\n");
   write("[device]\nname = Stage Left\n");
-  CHECK(!replace_stock_name(path, "Virgil-host", &err));
+  CHECK(!replace_stock_name(path, "AudioKolektyw-host", &err));
   CHECK(read() == "[device]\nname = Stage Left\n");
   std::remove(path.c_str());
 }
@@ -606,7 +606,7 @@ TEST(diagnostics_late_network_send) {
   const std::string j = d.json(t);
   char want[160];
   std::snprintf(want, sizeof want,
-                "Audio to the network was dropped: Virgil's sending thread woke up to 6.0 ms late 3 times "
+                "Audio to the network was dropped: Audio Kolektyw's sending thread woke up to 6.0 ms late 3 times "
                 "(transmit latency is %.1f ms)",
                 cfg.tx_latency_us / 1000.0);
   CHECK(j.find(want) != std::string::npos);
@@ -626,7 +626,7 @@ TEST(diagnostics_late_network_send) {
 TEST(config_legacy_aes67_is_ignored) {
   // A config from the AES67 version still loads; flows are reported, not fatal.
   const char* old =
-      "[device]\nname = Virgil\npacket_time_us = 1000\nsap = true\n"
+      "[device]\nname = AudioKolektyw\npacket_time_us = 1000\nsap = true\n"
       "[ptp]\ndomain = 0\n"
       "[tx]\naddress = 239.69.1.1\nchannels = 8\n"
       "[rx]\nsap_name = \"Ri8 : 32\"\n";
@@ -634,7 +634,7 @@ TEST(config_legacy_aes67_is_ignored) {
   std::string err;
   CHECK(parse_config(old, &c, &err));
   CHECK(validate_config(&c, &err));
-  CHECK(c.device_name == "Virgil" && c.notes.size() >= 3);
+  CHECK(c.device_name == "AudioKolektyw" && c.notes.size() >= 3);
 }
 
 TEST(config_format_roundtrip) {
@@ -653,7 +653,7 @@ TEST(config_format_roundtrip) {
 
 TEST(config_process_id) {
   // Not 0 by default: Dante software on the same computer is MAC + 0000, and
-  // Dante Controller there ignored a Virgil with that device id.
+  // Dante Controller there ignored a Audio Kolektyw with that device id.
   Config d;
   std::string err;
   CHECK(parse_config("[device]\n", &d, &err));
@@ -698,7 +698,7 @@ TEST(low_latency_transmit_config) {
   CHECK(parse_config("[device]\ntx_packet_frames = 1\n", &bad, &err) && !validate_config(&bad, &err));
   CHECK(parse_config("[device]\ntx_packet_frames = 64\n", &bad, &err) && !validate_config(&bad, &err));
   CHECK(parse_config("[device]\ntx_wake_margin_us = 50\n", &bad, &err) && !validate_config(&bad, &err));
-  // Virgil Control computes the same minimum as the daemon.
+  // Audio Kolektyw Controller computes the same minimum as the daemon.
   vc::SettingsForm f;
   for (unsigned tick : {125u, 250u, 500u, 1000u})
     for (unsigned frames : {0u, 4u, 8u, 16u, 32u})
@@ -723,7 +723,7 @@ TEST(low_latency_transmit_config) {
   f.tx_packet_frames = 0;
   f.tx_wake_margin_us = 1000;
   CHECK(vc::tx_latency_presets(f, 1000)[0] == "3.5" && vc::tx_latency_presets(f, 1000)[1] == "4");
-  // Read from the file by Virgil Control.
+  // Read from the file by Audio Kolektyw Controller.
   const auto lf = vc::load_settings("[device]\ntick_us = 250\ntx_packet_frames = 8\ntx_wake_margin_us = 400\n", {});
   CHECK(lf.tx_packet_frames == 8 && lf.tx_wake_margin_us == 400 && lf.tick_us == 250);
 }
@@ -744,7 +744,7 @@ TEST(low_latency_from_settings_and_output_margin) {
   Config ro;
   CHECK(parse_config(format_config(o), &ro, &err) && ro.output_margin_us == 1500);
   CHECK(parse_config("[device]\noutput_margin_us = 50000\n", &o, &err) && !validate_config(&o, &err));
-  // Virgil Control: menus for the packet size and the margin; Apply writes
+  // Audio Kolektyw Controller: menus for the packet size and the margin; Apply writes
   // them, the defaults remove them, and the daemon accepts the result.
   const std::string conf = "[device]\nname = A\ntx_latency_us = 4000\n";
   vc::SettingsForm f = vc::load_settings(conf, {});
@@ -831,15 +831,15 @@ TEST(update_check_mac_installer) {
   CHECK(vc::parse_sha256_digest("sha256:" + std::string(64, 'A')) == hex);
   CHECK(vc::parse_sha256_digest("sha256:" + std::string(63, 'a') + "g").empty());
   CHECK(vc::parse_sha256_digest("sha512:" + hex).empty() && vc::parse_sha256_digest("").empty());
-  const std::string base = "https://github.com/Bio00/Virgil-Virtual-Soundcard/releases/download/v1/";
+  const std::string base = "https://github.com/beastieeboy/Virgil-Virtual-Soundcard/releases/download/v1/";
   vc::ReleaseInfo r;
   vc::ReleaseAsset a;
-  r.assets = {{"Virgil-1-macos-portable.zip", base + "z", hex, 10}, {"Virgil-1-macos.pkg", base + "p", hex, 10}};
+  r.assets = {{"AudioKolektyw-1-macos-portable.zip", base + "z", hex, 10}, {"AudioKolektyw-1-macos.pkg", base + "p", hex, 10}};
   CHECK(vc::mac_installer(r, &a) && a.url == base + "p");
   r.assets[1].sha256.clear();  // no checksum: not installed
   CHECK(!vc::mac_installer(r, &a));
   r.assets[1].sha256 = hex;
-  r.assets[1].url = "https://example.com/Virgil-1-macos.pkg";  // from elsewhere
+  r.assets[1].url = "https://example.com/AudioKolektyw-1-macos.pkg";  // from elsewhere
   CHECK(!vc::mac_installer(r, &a));
   r.assets[1].url = base + "p";
   r.assets[1].size = 0;
@@ -888,7 +888,7 @@ TEST(remote_setting_entry_from_dante_controller) {
   CHECK(key == "latency_us" && text == "1000" && why.empty());
   // Already configured: nothing to save, no complaint.
   CHECK(!remote_setting_entry(c, kRemoteRxLatencyNs, 4000000, &key, &text, &why) && why.empty());
-  // Out of Virgil's range: refused with a reason.
+  // Out of Audio Kolektyw's range: refused with a reason.
   CHECK(!remote_setting_entry(c, kRemoteRxLatencyNs, 250000, &key, &text, &why) && !why.empty());
   CHECK(remote_setting_entry(c, kRemoteSampleRate, 96000, &key, &text, &why));
   CHECK(key == "sample_rate" && text == "96000");
@@ -901,7 +901,7 @@ TEST(remote_setting_entry_from_dante_controller) {
 }
 
 TEST(control_conf_aliases_and_last_wins) {
-  // Virgil Control reads the file as the daemon does.
+  // Audio Kolektyw Controller reads the file as the daemon does.
   const std::string t =
       "[device]\nname = A\ntx_channels = 2\n[network]\nplayback_channels = 6\ncapture_channels = 0\n"
       "rx_latency_us = 2000\n[ptp]\nmaster_capable = Yes\n[device]\nclock = FREE\n";
@@ -1064,7 +1064,7 @@ TEST(config_wifi_latencies) {
   CHECK(ok.ring_frames == forty.ring_frames);
   CHECK(forty.dante_tx_ring_frames() == forty.ring_frames);
   // The receive ring always has room for a sender stamping 200 ms ahead
-  // (another Virgil's transmit latency) on top of the receive latency.
+  // (another Audio Kolektyw's transmit latency) on top of the receive latency.
   CHECK(forty.dante_rx_ring_frames() / 2 > forty.us_to_frames(40000 + kMaxLatencyUs));
   // ...while the Dante rings hold the latency with room to spare.
   for (uint32_t r : {ok.dante_rx_ring_frames(), ok.dante_tx_ring_frames()}) {
@@ -1239,7 +1239,7 @@ TEST(diagnostics_engine_stall_is_one_episode_and_not_the_apps_fault) {
   d.sample(c, cfg, t += 1000);
   CHECK(d.recent_dropouts(t) == 1);
   std::string j = d.json(t);
-  CHECK(j.find("The computer stalled ~45 ms: Virgil's audio engine and apps waited") != std::string::npos);
+  CHECK(j.find("The computer stalled ~45 ms: Audio Kolektyw's audio engine and apps waited") != std::string::npos);
   CHECK(j.find("REAPER did not deliver") == std::string::npos);
   CHECK(j.find("\"engine-late\":1") != std::string::npos);
 #if defined(_WIN32)
@@ -1914,7 +1914,7 @@ TEST(control_http_header_and_conf_remove) {
   r.status = 400;
   r.body = "{\"error\":\"line 3: unknown key 'x'\"}";
   CHECK(vc::http_error(r) == "line 3: unknown key 'x'");
-  CHECK(vc::http_error(vc::HttpResult()) == "Could not reach the Virgil service.");
+  CHECK(vc::http_error(vc::HttpResult()) == "Could not reach the Audio Kolektyw service.");
   CHECK(vc::conf_remove("[channel_names]\ntx1 = A\n# tx1 = old\ntx1 = B\nrx1 = C\n", "channel_names", "tx1") ==
         "[channel_names]\n# tx1 = old\nrx1 = C\n");
   CHECK(vc::conf_remove("[device]\nname = A\n", "channel_names", "tx1") == "[device]\nname = A\n");
@@ -2087,7 +2087,7 @@ TEST(remote_access_auth) {
   Config back;
   CHECK(parse_config(format_config(on), &back, &err) && back.remote_access && back.remote_password == "long enough");
 
-  // Virgil Control's settings form.
+  // Audio Kolektyw Controller's settings form.
   vc::SettingsForm f = vc::load_settings(conf, {});
   CHECK(f.remote_access && f.remote_password == "secret; pw" && vc::remote_access_problem(f).empty());
   f.remote_password = "x";

@@ -1,6 +1,6 @@
 // virgil_latency_probe: measure round-trip latency through the network.
 // Plays a click on a playback channel and looks for it on a capture channel.
-// Route the Virgil transmit flow back to its receive flow (e.g. through a Dante
+// Route the Audio Kolektyw transmit flow back to its receive flow (e.g. through a Dante
 // device in Dante Controller) before running.
 #include <cmath>
 #include <cstdio>

@@ -41,15 +41,21 @@ jobs:
       - run: ctest --test-dir build --output-on-failure
       - uses: actions/upload-artifact@v4
         with:
-          name: VirgilAudio.driver
-          path: build/drivers/coreaudio/VirgilAudio.driver
+          name: AudioKolektyw.driver
+          path: build/drivers/coreaudio/AudioKolektyw.driver
+      # Installer (.pkg, ad-hoc signed) and portable zip for testing on a Mac.
+      - run: packaging/macos/build-pkg.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AudioKolektyw-macos
+          path: dist/*
 
   windows:
     runs-on: windows-2022
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch ASIO SDK (not redistributed with Virgil)
+      - name: Fetch ASIO SDK (not redistributed with Audio Kolektyw)
         shell: pwsh
         continue-on-error: true
         run: |

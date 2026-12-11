@@ -1,4 +1,4 @@
-// ASIO driver for the Virgil virtual soundcard (Windows, x64).
+// ASIO driver for the Audio Kolektyw virtual soundcard (Windows, x64).
 //
 // An in-process COM object implementing IASIO. The buffer-switch thread is
 // clocked directly by the virgild media clock (PTP), so ASIO hosts run in lock
@@ -40,7 +40,7 @@
 static const CLSID CLSID_VirgilAsio = {
     0xacddf2ef, 0xfa26, 0x401c, {0x9c, 0xa6, 0xba, 0x44, 0x7c, 0xea, 0x8d, 0x38}};
 static const char kClsidString[] = "{ACDDF2EF-FA26-401C-9CA6-BA447CEA8D38}";
-static const char kDriverName[] = "Virgil";
+static const char kDriverName[] = "Audio Kolektyw";
 
 static HINSTANCE g_module = nullptr;
 static std::atomic<long> g_objects{0};
@@ -142,20 +142,20 @@ class VirgilAsio : public IASIO {
     disposeBuffers();
     Lock l(mu_);
     if (!client_.open()) {
-      set_error(client_.open_error().empty() ? "Cannot open the Virgil soundcard" : client_.open_error().c_str());
+      set_error(client_.open_error().empty() ? "Cannot open the Audio Kolektyw soundcard" : client_.open_error().c_str());
       return ASIOFalse;
     }
     if (!client_.daemon_alive()) {
       const virgil::ShmHeader* h = client_.header();
       if (h->state.load(std::memory_order_acquire) == virgil::kStateStopped)
-        set_error("Virgil is stopped: press Start in Virgil Control");
+        set_error("Audio Kolektyw is stopped: press Start in Audio Kolektyw Controller");
       else
-        set_error("the Virgil service is not responding (its audio engine stopped ticking): restart the Virgil "
-                  "service, see Virgil Control");
+        set_error("the Audio Kolektyw service is not responding (its audio engine stopped ticking): restart the Audio Kolektyw "
+                  "service, see Audio Kolektyw Controller");
       client_.close();
       return ASIOFalse;
     }
-    // Name the slot after the host (e.g. "REAPER"), shown in Virgil Control.
+    // Name the slot after the host (e.g. "REAPER"), shown in Audio Kolektyw Controller.
     char exe[MAX_PATH] = "", name[40] = "ASIO";
     GetModuleFileNameA(nullptr, exe, MAX_PATH);
     if (const char* base = std::strrchr(exe, '\\')) {
@@ -163,7 +163,7 @@ class VirgilAsio : public IASIO {
       if (char* dot = std::strrchr(name, '.')) *dot = 0;
     }
     if (!client_.acquire_tx_slot(name)) {
-      set_error("All Virgil playback slots are in use.");
+      set_error("All Audio Kolektyw playback slots are in use.");
       client_.close();
       return ASIOFalse;
     }
@@ -172,7 +172,7 @@ class VirgilAsio : public IASIO {
     error_[0] = 0;
     return ASIOTrue;
   }
-  void getDriverName(char* name) override { std::strcpy(name, "Virgil ASIO"); }
+  void getDriverName(char* name) override { std::strcpy(name, "Audio Kolektyw ASIO"); }
   long getDriverVersion() override { return 1; }
   // The ASIO spec gives the host a 124-byte buffer: never write more.
   void getErrorMessage(char* s) override {
@@ -329,7 +329,7 @@ class VirgilAsio : public IASIO {
     if (!dante.empty() && dante != dflt)
       std::snprintf(info->name, sizeof info->name, "%ld %s", info->channel + 1, dante.c_str());
     else
-      std::snprintf(info->name, sizeof info->name, "Virgil %s %ld", in ? "In" : "Out", info->channel + 1);
+      std::snprintf(info->name, sizeof info->name, "Audio Kolektyw %s %ld", in ? "In" : "Out", info->channel + 1);
     return ASE_OK;
   }
 
@@ -393,7 +393,7 @@ class VirgilAsio : public IASIO {
 
   ASIOError controlPanel() override {
     MessageBoxA(nullptr,
-                "Virgil is configured in virgil.conf (sample rate, channels, latency; routing in Dante Controller).\n"
+                "Audio Kolektyw is configured in virgil.conf (sample rate, channels, latency; routing in Dante Controller).\n"
                 "Run 'virgild --status' to see clock and network state.",
                 kDriverName, MB_OK | MB_ICONINFORMATION);
     return ASE_OK;
@@ -451,7 +451,7 @@ class VirgilAsio : public IASIO {
     std::snprintf(error_, sizeof error_, "%s", s);
     if (error_[0] >= 'a' && error_[0] <= 'z') error_[0] = char(error_[0] - 'a' + 'A');
     char line[sizeof error_ + 32];
-    std::snprintf(line, sizeof line, "Virgil ASIO: init failed: %s\n", error_);
+    std::snprintf(line, sizeof line, "Audio Kolektyw ASIO: init failed: %s\n", error_);
     OutputDebugStringA(line);
   }
 

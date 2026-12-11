@@ -191,7 +191,7 @@ bool resolve_posted_config(const std::string& posted, const std::string& current
     Config next;
     if (parse_config(text, &next, &ignored) &&
         (next.remote_access != cur.remote_access || !constant_time_equal(next.remote_password, cur.remote_password))) {
-      if (error) *error = "remote access and its password can only be changed on the Virgil computer itself";
+      if (error) *error = "remote access and its password can only be changed on the Audio Kolektyw computer itself";
       return false;
     }
   }

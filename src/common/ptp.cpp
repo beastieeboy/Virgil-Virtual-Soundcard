@@ -413,7 +413,7 @@ bool PtpClock::start(const Options& o) {
 
   // 6-byte UUID: the interface's MAC address, as Dante devices use. Dante
   // Controller matches the clock leader's identity to a device by it, so a
-  // made-up one left Virgil-as-leader unsynchronised and not routable.
+  // made-up one left AudioKolektyw-as-leader unsynchronised and not routable.
   // Random (locally administered) only if the MAC is unknown.
   bool have_mac = false;
   for (const auto& i : list_interfaces()) {

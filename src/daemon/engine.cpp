@@ -201,7 +201,7 @@ bool Engine::start(std::unique_ptr<ClockSource> clock) {
     }
   } else {
     VIRGIL_LOG_WARN("clock: local only (clock = free in the settings); Dante devices will not sync with "
-                    "Virgil and Dante Controller shows it as not routable");
+                    "Audio Kolektyw and Dante Controller shows it as not routable");
     clock_ = std::make_unique<FreeRunClock>();
   }
   on_clock(clock_->model(), this);
@@ -237,7 +237,7 @@ bool Engine::start(std::unique_ptr<ClockSource> clock) {
     // Dante software on this computer (Dante Controller's services, Dante
     // Virtual Soundcard) listens on the standard control ports for all
     // addresses. Then replies sent to it would reach us instead (Dante
-    // Controller kept asking and showed Virgil as not routable): move to
+    // Controller kept asking and showed Audio Kolektyw as not routable): move to
     // alternative ports, which Dante Controller finds through mDNS.
     alt_port_ = 0;
     if (cfg_.ports == "auto") {
@@ -248,7 +248,7 @@ bool Engine::start(std::unique_ptr<ClockSource> clock) {
       }
       if (!busy.empty()) {
         alt_port_ = 24440;
-        VIRGIL_LOG_INFO("other Dante software on this computer uses UDP %s; Virgil uses control ports "
+        VIRGIL_LOG_INFO("other Dante software on this computer uses UDP %s; Audio Kolektyw uses control ports "
                         "%u-%u instead (Dante Controller finds them by itself)",
                         busy.c_str(), alt_port_, alt_port_ + 3);
       }
@@ -267,7 +267,7 @@ bool Engine::start(std::unique_ptr<ClockSource> clock) {
     vg_dante_set_device_name_callback(&Engine::on_remote_name);
     // Let the PTP clock take the leader's time first (its first Sync, well
     // within a second when a leader is there): devices ask for their flows as
-    // soon as Virgil is up, and a flow started on this computer's time of day
+    // soon as Audio Kolektyw is up, and a flow started on this computer's time of day
     // would see the clock jump by decades a moment later.
     if (auto* ptp = dynamic_cast<PtpClock*>(clock_.get())) {
       for (int i = 0; i < 60 && !ptp->time_set(); ++i)
@@ -281,7 +281,7 @@ bool Engine::start(std::unique_ptr<ClockSource> clock) {
       const std::string reason = why ? why : "";
       if (reason.empty() || reason.find("in use") != std::string::npos ||
           reason.find("AddrInUse") != std::string::npos)
-        VIRGIL_LOG_ERROR("Dante device failed to start%s%s (is another Virgil or Inferno instance "
+        VIRGIL_LOG_ERROR("Dante device failed to start%s%s (is another Audio Kolektyw or Inferno instance "
                          "running? Dante ports 4440/4455/8700/8800 must be free)",
                          reason.empty() ? "" : ": ", reason.c_str());
       else
@@ -432,7 +432,7 @@ void Engine::tick_loop() {
   // audio_workgroup: one cycle per tick, due one tick later.
   std::unique_ptr<WorkInterval> work;
   if (cfg_.audio_workgroup) {
-    work = std::make_unique<WorkInterval>("Virgil engine");
+    work = std::make_unique<WorkInterval>("Audio Kolektyw engine");
     if (work->ok())
       VIRGIL_LOG_INFO("audio engine: joined its own Audio Workgroup interval");
     else {
@@ -656,7 +656,7 @@ void Engine::tick_loop() {
 void Engine::report_clock_master() {
   if (!dante_) return;
   vg_dante_set_clock_locked(clock_->state() != kStateFreeRun);
-  // Reported as soon as Virgil follows (or is) a leader, like Dante devices
+  // Reported as soon as Audio Kolektyw follows (or is) a leader, like Dante devices
   // that are still settling; the grandmaster is cleared when it is lost.
   unsigned b[6];
   const std::string gm = clock_->grandmaster();

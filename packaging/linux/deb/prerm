@@ -4,7 +4,7 @@ if [ -d /run/systemd/system ]; then
 	case "$1" in
 	remove)
 		systemctl disable --now virgild.service >/dev/null 2>&1 || true
-		# Added by the Raspberry Pi installer; goes away with Virgil.
+		# Added by the Raspberry Pi installer; goes away with AudioKolektyw.
 		systemctl disable virgil-cpu-performance.service >/dev/null 2>&1 || true
 		;;
 	upgrade)

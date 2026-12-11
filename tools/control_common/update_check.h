@@ -16,7 +16,7 @@ extern const char* const kUpdateReleasesPage;  // the releases page, for the bro
 
 // A file of a release.
 struct ReleaseAsset {
-  std::string name;    // "Virgil-0.8.4-macos.pkg"
+  std::string name;    // "AudioKolektyw-0.8.4-macos.pkg"
   std::string url;     // browser_download_url
   std::string sha256;  // lower-case hex (GitHub's "digest"), empty if unknown
   int64_t size = 0;
@@ -49,7 +49,7 @@ UpdateCheck pick_update(const std::string& current_version, const std::vector<Re
 // when it is anything else.
 std::string parse_sha256_digest(const std::string& digest);
 
-// The macOS installer of a release that Virgil Control can install by itself:
+// The macOS installer of a release that Audio Kolektyw Controller can install by itself:
 // published in kUpdateRepo, with a checksum and a sensible size. False: none.
 bool mac_installer(const ReleaseInfo& release, ReleaseAsset* out);
 

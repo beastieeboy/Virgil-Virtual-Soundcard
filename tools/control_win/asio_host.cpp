@@ -21,12 +21,12 @@
 namespace ah {
 
 const wchar_t* const kNotBuiltIn =
-    L"ASIO support was not built in (this Virgil Control was built without the ASIO SDK): use WASAPI";
+    L"ASIO support was not built in (this Audio Kolektyw Controller was built without the ASIO SDK): use WASAPI";
 
 namespace {
 
-// Virgil's own ASIO driver (drivers/asio): hosting it here would loop
-// Virgil into itself.
+// Audio Kolektyw's own ASIO driver (drivers/asio): hosting it here would loop
+// Audio Kolektyw into itself.
 const wchar_t kVirgilClsid[] = L"{ACDDF2EF-FA26-401C-9CA6-BA447CEA8D38}";
 
 bool same_name(const std::wstring& a, const std::wstring& b) { return _wcsicmp(a.c_str(), b.c_str()) == 0; }
@@ -181,7 +181,7 @@ HWND make_window() {
     return RegisterClassW(&wc);
   }();
   (void)cls;
-  return CreateWindowExW(0, L"VirgilAsioHost", L"Virgil ASIO host", WS_OVERLAPPED, 0, 0, 0, 0, nullptr, nullptr,
+  return CreateWindowExW(0, L"VirgilAsioHost", L"Audio Kolektyw ASIO host", WS_OVERLAPPED, 0, 0, 0, 0, nullptr, nullptr,
                          GetModuleHandleW(nullptr), nullptr);
 }
 
@@ -412,7 +412,7 @@ void Host::thread_main() {
         }
       }
       if (err.empty() && size <= 0) err = L"the ASIO driver reports no buffer size";
-      // Virgil's rate if the interface can run at it (no resampling), else its own.
+      // Audio Kolektyw's rate if the interface can run at it (no resampling), else its own.
       ASIOSampleRate sr = info.rate;
       if (err.empty() && sr != cfg_.rate && d->canSampleRate(cfg_.rate) == ASE_OK && d->setSampleRate(cfg_.rate) == ASE_OK)
         sr = cfg_.rate;

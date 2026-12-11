@@ -99,7 +99,7 @@ class Client {
   uint32_t write_tx(uint64_t frame, const float* src, uint32_t frames, uint32_t src_channels);
   // For drivers writing through tx_frame(): report that playback audio up
   // to media frame `end` is written, and how many frames were dropped as too
-  // late. (write_tx does both itself.) Shown in Virgil's diagnostics.
+  // late. (write_tx does both itself.) Shown in Audio Kolektyw's diagnostics.
   void note_written(uint64_t end) {
     if (slot_ >= 0) hdr_->clients[slot_].written_until.store(end, std::memory_order_release);
   }

@@ -1,6 +1,6 @@
-// ASIO host for Virgil Control's desktop audio (Windows): loads an audio
-// interface's own ASIO driver (the only ASIO driver Virgil Control loads;
-// Virgil itself is reached through shared memory, not ASIO) and moves the
+// ASIO host for Audio Kolektyw Controller's desktop audio (Windows): loads an audio
+// interface's own ASIO driver (the only ASIO driver Audio Kolektyw Controller loads;
+// Audio Kolektyw itself is reached through shared memory, not ASIO) and moves the
 // interface's inputs and outputs to and from the engine with the driver's
 // buffer, so an audio interface reaches Dante with a few ms of latency.
 //
@@ -40,7 +40,7 @@ extern const wchar_t* const kNotBuiltIn;  // "ASIO support was not built in ..."
 bool built_in();
 
 // Installed ASIO drivers (HKLM\SOFTWARE\ASIO, this process's registry view:
-// a 64-bit Virgil Control sees and can load 64-bit drivers only). Virgil's
+// a 64-bit Audio Kolektyw Controller sees and can load 64-bit drivers only). Audio Kolektyw's
 // own ASIO driver is left out.
 struct Driver {
   std::wstring name;   // the registry key name: what the settings store
@@ -50,7 +50,7 @@ struct Driver {
 struct DriverList {
   std::vector<Driver> drivers;
   // Drivers registered only for the other bitness (32-bit ones, from a
-  // 64-bit Virgil Control): cannot be loaded here.
+  // 64-bit Audio Kolektyw Controller): cannot be loaded here.
   std::vector<std::wstring> other_bitness;
 };
 DriverList list_drivers();
@@ -88,7 +88,7 @@ struct Config {
   unsigned first_input = 1, inputs = 0;    // 1-based; 0 inputs = none
   unsigned first_output = 1, outputs = 0;  // 1-based; 0 outputs = none
   unsigned buffer = 0;                // frames, 0 = the driver's preferred
-  double rate = 48000;                // wanted (Virgil's); else the driver's own
+  double rate = 48000;                // wanted (Audio Kolektyw's); else the driver's own
 };
 
 class Host {

@@ -494,7 +494,7 @@ vc::DesktopAudioSettings input_settings(const std::string& device, unsigned firs
 
 }  // namespace
 
-// The whole path at Virgil's tick (`tick_us`; Virgil Control offers 1000 and 500).
+// The whole path at Virgil's tick (`tick_us`; Audio Kolektyw Controller offers 1000 and 500).
 static void mixes_maps_and_plays(unsigned tick_us) {
   Virgil v(test_shm(tick_us == 1000 ? "m" : "m5"));
   v.c.tick_us = tick_us;

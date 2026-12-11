@@ -1,17 +1,17 @@
 #!/bin/sh
-# Adds the Virgil ALSA devices to ~/.asoundrc using the plugin in this folder.
+# Adds the Audio Kolektyw ALSA devices to ~/.asoundrc using the plugin in this folder.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 rc="$HOME/.asoundrc"
-if [ -f "$rc" ] && grep -q "Virgil portable" "$rc"; then
+if [ -f "$rc" ] && grep -q "Audio Kolektyw portable" "$rc"; then
 	# Replace a previous block (folder may have moved).
-	sed -i '/# >>> Virgil portable/,/# <<< Virgil portable/d' "$rc"
+	sed -i '/# >>> Audio Kolektyw portable/,/# <<< Audio Kolektyw portable/d' "$rc"
 fi
 cat >> "$rc" <<CONF
-# >>> Virgil portable
+# >>> Audio Kolektyw portable
 pcm_type.virgil { lib "$here/libasound_module_pcm_virgil.so" }
-pcm.virgil_hw { type virgil hint { show on description "Virgil Virtual Soundcard (raw)" } }
-pcm.virgil { type plug slave.pcm "virgil_hw" hint { show on description "Virgil Virtual Soundcard" } }
-# <<< Virgil portable
+pcm.virgil_hw { type virgil hint { show on description "Audio Kolektyw Virtual Soundcard (raw)" } }
+pcm.virgil { type plug slave.pcm "virgil_hw" hint { show on description "Audio Kolektyw Virtual Soundcard" } }
+# <<< Audio Kolektyw portable
 CONF
 echo "Added ALSA devices 'virgil' and 'virgil_hw' to $rc"

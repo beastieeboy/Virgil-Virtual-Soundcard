@@ -194,7 +194,7 @@ bool fetch_diagnostics(unsigned port, Diagnostics* out, std::string* error) {
     return false;
   }
   if (!parse_diagnostics(r.body, out)) {
-    if (error) *error = "The Virgil service sent diagnostics this version of Virgil Control cannot read.";
+    if (error) *error = "The Audio Kolektyw service sent diagnostics this version of Audio Kolektyw Controller cannot read.";
     return false;
   }
   return true;

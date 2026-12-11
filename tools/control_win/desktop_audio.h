@@ -1,19 +1,19 @@
-// Desktop audio for Virgil Control (Windows): Windows apps -> Virgil's Dante
+// Desktop audio for Audio Kolektyw Controller (Windows): Windows apps -> Audio Kolektyw's Dante
 // transmit channels, and Dante receive channels -> a Windows output device.
 //
 // Everything is user-space WASAPI (no driver): loopback capture of an output
 // device, or of one app's process tree (process loopback, Windows 10 2004+).
 // Each source goes through an AdaptiveBridge (src/common/resampler.cpp) that
-// converts the device's rate to Virgil's and follows the drift between the
-// device clock and the Dante media clock. One Virgil playback slot ("Desktop
-// audio") carries the mix, written ahead of the transmit horizon on Virgil's
+// converts the device's rate to Audio Kolektyw's and follows the drift between the
+// device clock and the Dante media clock. One Audio Kolektyw playback slot ("Desktop
+// audio") carries the mix, written ahead of the transmit horizon on Audio Kolektyw's
 // media clock exactly like the ASIO driver does.
 //
 // Threads (all owned by Engine, none blocks the UI thread):
-//   supervisor   connects to Virgil, (re)builds a Session when the settings
+//   supervisor   connects to Audio Kolektyw, (re)builds a Session when the settings
 //                change or virgild restarts / stops / changes its layout
 //   I/O          media-clock thread (MMCSS Pro Audio): pulls every source's
-//                bridge, mixes, writes Virgil's ring; reads receive channels
+//                bridge, mixes, writes Audio Kolektyw's ring; reads receive channels
 //   capture      one per source (MMCSS): WASAPI loopback -> its bridge(s)
 //   output       (optional, MMCSS): bridge -> WASAPI shared-mode render
 #pragma once
@@ -38,7 +38,7 @@ struct Status {
   Phase phase = kOff;
   std::wstring text;  // one status line
   bool connected = false;
-  unsigned rate = 0, tx = 0, rx = 0;  // Virgil's layout, when connected
+  unsigned rate = 0, tx = 0, rx = 0;  // Audio Kolektyw's layout, when connected
   std::vector<std::string> tx_names, rx_names;
   std::vector<SourceStatus> sources;  // same order as the settings
   SourceStatus output;
@@ -63,7 +63,7 @@ class Engine {
   std::unique_ptr<Impl> impl_;
 };
 
-// %APPDATA%\Virgil\desktop-audio.conf
+// %APPDATA%\AudioKolektyw\desktop-audio.conf
 std::wstring settings_path();
 // Defaults if the file is missing or unreadable (a reason in *error then).
 vc::DesktopAudioSettings load_settings(std::wstring* error);

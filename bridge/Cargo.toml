@@ -1,5 +1,5 @@
-# Virgil <-> Inferno bridge: a static library with a C ABI that the daemon
-# (C++) links. Inferno does the Dante protocol; Virgil provides the PTP
+# Audio Kolektyw <-> Inferno bridge: a static library with a C ABI that the daemon
+# (C++) links. Inferno does the Dante protocol; Audio Kolektyw provides the PTP
 # clock, the audio rings and the OS drivers.
 [package]
 name = "virgil_dante"

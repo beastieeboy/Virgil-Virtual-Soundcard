@@ -1,10 +1,14 @@
 cmake_minimum_required(VERSION 3.16)
 project(virgil VERSION 0.9.4 LANGUAGES C CXX)
-# Marks a patched build in the version Virgil shows (e.g. -DVIRGIL_VERSION_SUFFIX=-dcfix
+# Marks a patched build in the version Audio Kolektyw shows (e.g. -DVIRGIL_VERSION_SUFFIX=-dcfix
 # shows 0.8.3-dcfix); the numeric version used by packages and bundles stays.
 # Defaults to the VIRGIL_BUILD_SUFFIX environment variable, so every platform's
 # packaging script (and the Release workflow's `suffix` input) marks the build.
-set(VIRGIL_VERSION_SUFFIX "$ENV{VIRGIL_BUILD_SUFFIX}" CACHE STRING "text appended to the version Virgil shows")
+set(_ak_suffix "$ENV{VIRGIL_BUILD_SUFFIX}")
+if(_ak_suffix STREQUAL "")
+  set(_ak_suffix "-ak1")  # Audio Kolektyw build number
+endif()
+set(VIRGIL_VERSION_SUFFIX "${_ak_suffix}" CACHE STRING "text appended to the version Audio Kolektyw shows")
 set(VIRGIL_VERSION_STRING "${PROJECT_VERSION}${VIRGIL_VERSION_SUFFIX}")
 
 set(CMAKE_CXX_STANDARD 17)
@@ -102,7 +106,7 @@ endif()
 add_executable(virgil-latency-probe tools/virgil_latency_probe.cpp)
 target_link_libraries(virgil-latency-probe PRIVATE virgil_client)
 
-# Desktop audio for Virgil Control on Linux and macOS (Windows has its own,
+# Desktop audio for Audio Kolektyw Controller on Linux and macOS (Windows has its own,
 # tools/control_win/desktop_audio.cpp): the shared engine, plus the platform
 # backend. Linux: PulseAudio / PipeWire, loaded at run time (no build or
 # package dependency). macOS: Core Audio process taps (macOS 14.2 or later
@@ -126,7 +130,7 @@ if(NOT WIN32)
   endif()
 endif()
 
-# Virgil Control: opens the control panel (starts a portable virgild if needed).
+# Audio Kolektyw Controller: opens the control panel (starts a portable virgild if needed).
 if(APPLE)
   # Native menu bar app (AppKit) with the same window as on Windows/Linux.
   enable_language(OBJCXX)
@@ -147,9 +151,9 @@ if(APPLE)
   set_target_properties(virgil-control PROPERTIES
     MACOSX_BUNDLE_INFO_PLIST ${CMAKE_SOURCE_DIR}/tools/control_mac/Info.plist.in
     MACOSX_BUNDLE_ICON_FILE virgil.icns
-    OUTPUT_NAME "Virgil Control"
-    MACOSX_BUNDLE_BUNDLE_NAME "Virgil Control"
-    MACOSX_BUNDLE_GUI_IDENTIFIER org.virgil.control
+    OUTPUT_NAME "Audio Kolektyw Controller"
+    MACOSX_BUNDLE_BUNDLE_NAME "Audio Kolektyw Controller"
+    MACOSX_BUNDLE_GUI_IDENTIFIER pl.audiokolektyw.control
     MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION})
 elseif(WIN32)
@@ -181,7 +185,7 @@ elseif(WIN32)
 else()
   # Native GTK 3 window with tray icon; without GTK (headless builds) the
   # small launcher that opens the browser panel instead.
-  option(VIRGIL_BUILD_GTK_CONTROL "Build the GTK 3 Virgil Control app (Linux)" ON)
+  option(VIRGIL_BUILD_GTK_CONTROL "Build the GTK 3 Audio Kolektyw Controller app (Linux)" ON)
   if(VIRGIL_BUILD_GTK_CONTROL)
     find_package(PkgConfig)
   endif()
@@ -250,18 +254,18 @@ endif()
 
 # ---- Linux packages (packaging/linux/build-packages.sh) ----------------------
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  set(VIRGIL_PACKAGE_MAINTAINER "Virgil maintainers <virgil@example.invalid>" CACHE STRING
+  set(VIRGIL_PACKAGE_MAINTAINER "Audio Kolektyw maintainers <virgil@example.invalid>" CACHE STRING
       "Maintainer field of .deb/.rpm packages")
   set(VIRGIL_PACKAGE_LICENSE "GPL-3.0-or-later" CACHE STRING "License field of .rpm packages")
   set(CPACK_PACKAGE_NAME virgil)
-  set(CPACK_PACKAGE_VENDOR "Virgil Project")
+  set(CPACK_PACKAGE_VENDOR "Audio Kolektyw")
   set(CPACK_PACKAGE_CONTACT "${VIRGIL_PACKAGE_MAINTAINER}")
   set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})
   set(CPACK_PACKAGE_DESCRIPTION_SUMMARY
       "Low-latency Dante-compatible virtual soundcard (unofficial)")
   set(CPACK_PACKAGE_DESCRIPTION
-      "Virgil joins Dante networks as an audio device and exposes its channels as an ALSA soundcard. Network compatibility comes from Inferno, an independent open-source project. Virgil is not affiliated with or endorsed by Audinate; Dante is a registered trademark of Audinate Pty Ltd.")
-  set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/Audbol/Virgil-Virtual-Soundcard")
+      "Audio Kolektyw joins Dante networks as an audio device and exposes its channels as an ALSA soundcard. Network compatibility comes from Inferno, an independent open-source project. Audio Kolektyw is not affiliated with or endorsed by Audinate; Dante is a registered trademark of Audinate Pty Ltd.")
+  set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/beastieeboy/Virgil-Virtual-Soundcard")
 
   set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
   set(CPACK_DEBIAN_PACKAGE_SECTION sound)

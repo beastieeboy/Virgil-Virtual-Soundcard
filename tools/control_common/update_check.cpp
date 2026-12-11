@@ -2,9 +2,9 @@
 
 namespace vc {
 
-const char* const kUpdateRepo = "Bio00/Virgil-Virtual-Soundcard";
-const char* const kUpdateReleasesApi = "https://api.github.com/repos/Bio00/Virgil-Virtual-Soundcard/releases?per_page=30";
-const char* const kUpdateReleasesPage = "https://github.com/Bio00/Virgil-Virtual-Soundcard/releases";
+const char* const kUpdateRepo = "beastieeboy/Virgil-Virtual-Soundcard";
+const char* const kUpdateReleasesApi = "https://api.github.com/repos/beastieeboy/Virgil-Virtual-Soundcard/releases?per_page=30";
+const char* const kUpdateReleasesPage = "https://github.com/beastieeboy/Virgil-Virtual-Soundcard/releases";
 
 UpdateCheck pick_update(const std::string& current_version, const std::vector<ReleaseInfo>& releases) {
   UpdateCheck r;
@@ -24,13 +24,13 @@ UpdateCheck pick_update(const std::string& current_version, const std::vector<Re
   r.latest = *newest;
   const std::string label = newest->tag.size() > 1 && newest->tag[0] == 'v' ? newest->tag.substr(1) : newest->tag;
   if (newest->tag == mine) {
-    r.text = "Virgil " + current_version + " is the latest version.";
+    r.text = "Audio Kolektyw " + current_version + " is the latest version.";
   } else if (current && newest->published_at <= current->published_at) {
-    r.text = "Virgil " + current_version + " is the latest version.";
+    r.text = "Audio Kolektyw " + current_version + " is the latest version.";
   } else {
     r.available = true;
-    r.text = current ? "Virgil " + label + " is available (this is " + current_version + ")."
-                     : "Virgil " + label + " is the latest published version (this build, " + current_version +
+    r.text = current ? "Audio Kolektyw " + label + " is available (this is " + current_version + ")."
+                     : "Audio Kolektyw " + label + " is the latest published version (this build, " + current_version +
                            ", is not one of the published releases).";
   }
   return r;

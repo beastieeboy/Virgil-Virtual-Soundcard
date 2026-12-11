@@ -1,4 +1,4 @@
-// Virgil Control for Linux (desktop PCs and Raspberry Pi): tray icon, status
+// Audio Kolektyw Controller for Linux (desktop PCs and Raspberry Pi): tray icon, status
 // window with level meters and a settings dialog, drawn like the Windows app.
 // It talks to virgild over its local control API (127.0.0.1:8480).
 //
@@ -77,7 +77,7 @@ GdkPixbuf* g_logo;
 GtkWidget* g_autostart_item;
 GtkWidget* g_settings_item;
 GtkWidget* g_restart_item;
-GtkWidget* g_run_item;  // Stop Virgil / Start Virgil
+GtkWidget* g_run_item;  // Stop Audio Kolektyw / Start Audio Kolektyw
 GtkWidget* g_context_menu;
 int g_busy = 0;  // service requests in flight (controls are disabled meanwhile)
 // Desktop audio (this computer's apps <-> Dante), running for as long as this app.
@@ -185,7 +185,7 @@ GtkWindow* parent_window() {
 void message(GtkMessageType type, const std::string& text) {
   GtkWidget* d =
       gtk_message_dialog_new(parent_window(), GTK_DIALOG_MODAL, type, GTK_BUTTONS_OK, "%s", text.c_str());
-  gtk_window_set_title(GTK_WINDOW(d), "Virgil");
+  gtk_window_set_title(GTK_WINDOW(d), "Audio Kolektyw");
   gtk_dialog_run(GTK_DIALOG(d));
   gtk_widget_destroy(d);
 }
@@ -423,7 +423,7 @@ GdkPixbuf* load_logo() {
 
 void build_window() {
   g_window = gtk_application_window_new(g_app);
-  gtk_window_set_title(GTK_WINDOW(g_window), "Virgil");
+  gtk_window_set_title(GTK_WINDOW(g_window), "Audio Kolektyw");
   gtk_window_set_resizable(GTK_WINDOW(g_window), FALSE);
   if (g_logo) gtk_window_set_icon(GTK_WINDOW(g_window), g_logo);
   else gtk_window_set_icon_name(GTK_WINDOW(g_window), "virgil");
@@ -462,7 +462,7 @@ void update_controls() {
   const vc::Status& s = g_view.status();
   const bool idle = g_busy == 0;
   if (g_run_item) {
-    gtk_menu_item_set_label(GTK_MENU_ITEM(g_run_item), s.state == "stopped" ? "Start Virgil" : "Stop Virgil");
+    gtk_menu_item_set_label(GTK_MENU_ITEM(g_run_item), s.state == "stopped" ? "Start Audio Kolektyw" : "Stop Audio Kolektyw");
     gtk_widget_set_sensitive(g_run_item, s.reachable && idle);
   }
   if (g_restart_item) gtk_widget_set_sensitive(g_restart_item, s.reachable && s.state != "stopped" && idle);
@@ -485,8 +485,8 @@ gboolean apply_status(gpointer data) {
   if (s.tx != old_tx || s.rx != old_rx) resize_to_view();
   if (g_visible && g_area) gtk_widget_queue_draw(g_area);
   update_controls();
-  if (event == 1) notify("Virgil service stopped", "Audio to and from the Dante network has stopped.");
-  if (event == 2) notify("Dante clock lost", "Virgil is running on its own clock; check the network connection.");
+  if (event == 1) notify("Audio Kolektyw service stopped", "Audio to and from the Dante network has stopped.");
+  if (event == 2) notify("Dante clock lost", "Audio Kolektyw is running on its own clock; check the network connection.");
   if (event == 3) {
     const vc::ClockNotice n = vc::clock_notice(s);
     if (n.show) {
@@ -533,7 +533,7 @@ void poll_thread() {
     }
     int event = 0;
     if (was_reachable && !s.reachable) event = 1;
-    // Not when Virgil was stopped on purpose (or is restarting).
+    // Not when Audio Kolektyw was stopped on purpose (or is restarting).
     if (s.reachable && s.state == "running" && was_clock == "ptp-locked" && s.clock != "ptp-locked" && !lost_since)
       lost_since = now_ms();
     if (s.state != "running") lost_since = 0;
@@ -572,20 +572,20 @@ void post_async(const char* path, const char* failure) {
 void stop_virgil() {
   if (g_busy) return;
   GtkWidget* d = gtk_message_dialog_new(parent_window(), GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION, GTK_BUTTONS_NONE,
-                                        "Stop Virgil?");
+                                        "Stop Audio Kolektyw?");
   gtk_message_dialog_format_secondary_text(
       GTK_MESSAGE_DIALOG(d),
-      "Audio to and from the Dante network stops, Virgil leaves the network and apps cannot use its "
+      "Audio to and from the Dante network stops, Audio Kolektyw leaves the network and apps cannot use its "
       "soundcard until you start it again. It stays stopped after a restart of the computer.");
   gtk_dialog_add_buttons(GTK_DIALOG(d), "_Cancel", GTK_RESPONSE_CANCEL, "_Stop", GTK_RESPONSE_ACCEPT, nullptr);
-  gtk_window_set_title(GTK_WINDOW(d), "Virgil");
+  gtk_window_set_title(GTK_WINDOW(d), "Audio Kolektyw");
   const int r = gtk_dialog_run(GTK_DIALOG(d));
   gtk_widget_destroy(d);
   if (r != GTK_RESPONSE_ACCEPT) return;
-  post_async("/api/stop", "The Virgil service is not running.");
+  post_async("/api/stop", "The Audio Kolektyw service is not running.");
 }
 
-void start_virgil() { post_async("/api/start", "The Virgil service is not running."); }
+void start_virgil() { post_async("/api/start", "The Audio Kolektyw service is not running."); }
 
 void toggle_running() {
   if (g_view.status().state == "stopped") start_virgil();
@@ -593,7 +593,7 @@ void toggle_running() {
 }
 
 void restart_engine() {
-  post_async("/api/restart", "The Virgil service is not running, so the audio engine cannot be restarted.");
+  post_async("/api/restart", "The Audio Kolektyw service is not running, so the audio engine cannot be restarted.");
 }
 
 void start_service() {
@@ -613,7 +613,7 @@ void start_service() {
                    end_action();
                    if (rc != 0)
                      message(GTK_MESSAGE_WARNING,
-                             "Could not start the Virgil service.\n\nIn a terminal: sudo systemctl start virgild\n"
+                             "Could not start the Audio Kolektyw service.\n\nIn a terminal: sudo systemctl start virgild\n"
                              "and see why with: journalctl -u virgild -n 50");
                  });
 }
@@ -630,7 +630,7 @@ void show_log() {
     run({"journalctl", "-u", "virgild", "-n", "400", "--no-pager"}, &text);
   }
   if (text.empty()) text = "No log available. In a terminal: journalctl -u virgild -n 100";
-  GtkWidget* d = gtk_dialog_new_with_buttons("Virgil log", parent_window(), GTK_DIALOG_DESTROY_WITH_PARENT,
+  GtkWidget* d = gtk_dialog_new_with_buttons("Audio Kolektyw log", parent_window(), GTK_DIALOG_DESTROY_WITH_PARENT,
                                              "_Close", GTK_RESPONSE_CLOSE, nullptr);
   gtk_window_set_default_size(GTK_WINDOW(d), 860, 520);
   GtkWidget* sw = gtk_scrolled_window_new(nullptr, nullptr);
@@ -669,7 +669,7 @@ void open_channel_names() {
 }
 void open_config_editor() { vcgtk::show_config_editor(parent_window(), g_logo, g_port); }
 
-// Virgil's channels as the service reports them, for the Desktop audio window.
+// Audio Kolektyw's channels as the service reports them, for the Desktop audio window.
 dagtk::ChannelInfo desktop_channels() {
   std::lock_guard<std::mutex> l(g_mutex);
   dagtk::ChannelInfo c;
@@ -688,14 +688,14 @@ void show_desktop_audio() {
 void show_about() {
   GtkWidget* d = gtk_about_dialog_new();
   GtkAboutDialog* a = GTK_ABOUT_DIALOG(d);
-  gtk_about_dialog_set_program_name(a, "Virgil");
+  gtk_about_dialog_set_program_name(a, "Audio Kolektyw");
   gtk_about_dialog_set_version(a, VIRGIL_VERSION);
   gtk_about_dialog_set_comments(
-      a, "Virtual Interface Routing Gateway for Inferno-based Low-latency audio.\n\n"
+      a, "Audio Kolektyw Controller, based on Virgil Virtual Soundcard (Audbol, Bio00) and Inferno (teodly).\n\n"
          "A virtual soundcard for Dante® networks, built on Inferno. Independent project: not affiliated "
          "with or endorsed by Audinate. Dante is a registered trademark of Audinate Pty Ltd.");
   gtk_about_dialog_set_license_type(a, GTK_LICENSE_GPL_3_0);
-  gtk_about_dialog_set_website(a, "https://github.com/Audbol/Virgil-Virtual-Soundcard");
+  gtk_about_dialog_set_website(a, "https://github.com/beastieeboy/Virgil-Virtual-Soundcard");
   if (g_logo) gtk_about_dialog_set_logo(a, g_logo);
   gtk_dialog_run(GTK_DIALOG(d));
   gtk_widget_destroy(d);
@@ -725,7 +725,7 @@ void set_autostart(bool on) {
   const std::string u = user_autostart();
   g_mkdir_with_parents(u.substr(0, u.find_last_of('/')).c_str(), 0755);
   std::ofstream f(u, std::ios::trunc);
-  f << "[Desktop Entry]\nType=Application\nName=Virgil Control\nIcon=virgil\n"
+  f << "[Desktop Entry]\nType=Application\nName=Audio Kolektyw Controller\nIcon=virgil\n"
     << "Exec=\"" << exe_path() << "\" --tray\nX-GNOME-Autostart-enabled=" << (on ? "true" : "false")
     << "\nHidden=" << (on ? "false" : "true") << "\n";
 }
@@ -860,7 +860,7 @@ void build_settings(const std::string& conf, const std::vector<vc::Interface>& i
   const vc::SettingsForm& f = ui->f;
 
   GtkWidget* d = ui->d = gtk_dialog_new_with_buttons(
-      "Virgil Settings", parent_window(), GtkDialogFlags(GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT),
+      "Audio Kolektyw Settings", parent_window(), GtkDialogFlags(GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT),
       "_Cancel", GTK_RESPONSE_CANCEL, "_Apply", GTK_RESPONSE_APPLY, nullptr);
   gtk_dialog_set_default_response(GTK_DIALOG(d), GTK_RESPONSE_APPLY);
   GtkWidget* grid = gtk_grid_new();
@@ -1089,7 +1089,7 @@ void show_settings() {
       [](const Loaded& l) {
         end_action();
         if (l.status != 200) {
-          message(GTK_MESSAGE_INFO, "The Virgil service is not running, so its settings cannot be changed now.");
+          message(GTK_MESSAGE_INFO, "The Audio Kolektyw service is not running, so its settings cannot be changed now.");
           return;
         }
         if (g_settings && g_settings->d) gtk_window_present(GTK_WINDOW(g_settings->d));
@@ -1113,11 +1113,11 @@ void menu_sep() { gtk_menu_shell_append(GTK_MENU_SHELL(g_menu), gtk_separator_me
 
 void build_menu() {
   g_menu = gtk_menu_new();
-  menu_item("Open Virgil", show_window);
+  menu_item("Open Audio Kolektyw", show_window);
   g_settings_item = menu_item("Settings…", show_settings);
   menu_item("Desktop audio…", show_desktop_audio);
   g_restart_item = menu_item("Restart audio engine", restart_engine);
-  g_run_item = gtk_menu_item_new_with_label("Stop Virgil");
+  g_run_item = gtk_menu_item_new_with_label("Stop Audio Kolektyw");
   g_signal_connect(g_run_item, "activate", G_CALLBACK(+[](GtkMenuItem*, gpointer) { toggle_running(); }), nullptr);
   gtk_menu_shell_append(GTK_MENU_SHELL(g_menu), g_run_item);
   menu_sep();
@@ -1132,18 +1132,18 @@ void build_menu() {
                    }),
                    nullptr);
   gtk_menu_shell_append(GTK_MENU_SHELL(g_menu), g_autostart_item);
-  menu_item("About Virgil", show_about);
+  menu_item("About Audio Kolektyw", show_about);
   menu_sep();
-  menu_item("Quit Virgil Control", quit_app);
+  menu_item("Quit Audio Kolektyw Controller", quit_app);
   gtk_widget_show_all(g_menu);
 
   // Right click in the window (the only menu when there is no tray icon).
   g_context_menu = gtk_menu_new();
   menu_item(g_context_menu, "Show log", show_log);
   menu_item(g_context_menu, "Dropouts and diagnostics…", open_diagnostics);
-  menu_item(g_context_menu, "About Virgil", show_about);
+  menu_item(g_context_menu, "About Audio Kolektyw", show_about);
   gtk_menu_shell_append(GTK_MENU_SHELL(g_context_menu), gtk_separator_menu_item_new());
-  menu_item(g_context_menu, "Quit Virgil Control", quit_app);
+  menu_item(g_context_menu, "Quit Audio Kolektyw Controller", quit_app);
   gtk_widget_show_all(g_context_menu);
   update_controls();
 }
@@ -1170,7 +1170,7 @@ bool try_appindicator() {
   void* ind = app_new("virgil-control", "virgil", 0);
   if (!ind) return false;
   if (set_theme && portable()) set_theme(ind, exe_dir().c_str());
-  if (set_title) set_title(ind, "Virgil");
+  if (set_title) set_title(ind, "Audio Kolektyw");
   set_menu(ind, GTK_MENU(g_menu));
   set_status(ind, 1);
   return true;
@@ -1194,7 +1194,7 @@ bool try_status_icon() {
   GdkDisplay* dpy = gdk_display_get_default();
   if (!dpy || std::strcmp(G_OBJECT_TYPE_NAME(dpy), "GdkX11Display") != 0) return false;
   g_status_icon = g_logo ? gtk_status_icon_new_from_pixbuf(g_logo) : gtk_status_icon_new_from_icon_name("virgil");
-  gtk_status_icon_set_title(g_status_icon, "Virgil");
+  gtk_status_icon_set_title(g_status_icon, "Audio Kolektyw");
   g_signal_connect(g_status_icon, "activate", G_CALLBACK(+[](GtkStatusIcon*, gpointer) {
                      if (g_visible && g_window) {
                        gtk_widget_hide(g_window);
@@ -1277,7 +1277,7 @@ int main(int argc, char** argv) {
   for (int i = 1; i < argc; ++i) {
     if (!std::strcmp(argv[i], "-h") || !std::strcmp(argv[i], "--help")) {
       std::printf("usage: virgil-control [--tray] [--desktop-audio] [--port N]\n"
-                  "Status window, level meters and settings for the Virgil virtual soundcard.\n"
+                  "Status window, level meters and settings for the Audio Kolektyw virtual soundcard.\n"
                   "  --tray            start in the tray only (used at login)\n"
                   "  --desktop-audio   open the Desktop audio window\n");
       return 0;
@@ -1289,7 +1289,7 @@ int main(int argc, char** argv) {
   }
   // A request to a daemon that closes early (413) must not kill the app.
   signal(SIGPIPE, SIG_IGN);
-  g_app = gtk_application_new("org.virgil.Control", G_APPLICATION_HANDLES_COMMAND_LINE);
+  g_app = gtk_application_new("pl.audiokolektyw.Control", G_APPLICATION_HANDLES_COMMAND_LINE);
   // GTK switches to the user's locale at startup; numbers (JSON from the
   // daemon, latencies in ms, the configuration) are always written with a
   // decimal point, so keep LC_NUMERIC at "C" (under de_DE "0.25" failed to
@@ -1299,7 +1299,7 @@ int main(int argc, char** argv) {
   g_signal_connect(g_app, "activate", G_CALLBACK(on_activate), nullptr);
   g_signal_connect(g_app, "command-line", G_CALLBACK(on_command_line), nullptr);
   const int rc = g_application_run(G_APPLICATION(g_app), argc, argv);
-  if (g_desktop) g_desktop->shutdown();  // releases its Virgil playback slot
+  if (g_desktop) g_desktop->shutdown();  // releases its Audio Kolektyw playback slot
   // The poll thread (and any request worker) may still be running: leave
   // without static destructors, as the macOS app does.
   g_quit = true;

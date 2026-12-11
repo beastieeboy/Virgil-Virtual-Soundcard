@@ -1,9 +1,9 @@
-; NSIS installer for the Virgil virtual soundcard (Windows x64).
+; NSIS installer for the Audio Kolektyw virtual soundcard (Windows x64).
 ; Built by packaging/windows/build-installer.sh (or makensis directly):
 ;   makensis -DVERSION=0.1.0 -DBIN_DIR=<dir with virgild.exe, VirgilAsio.dll, ...>
 ;            -DSRC_DIR=<repo root> -DOUT_FILE=<setup.exe> virgil.nsi
 
-Target amd64-unicode   ; native 64-bit installer (Virgil is x64-only)
+Target amd64-unicode   ; native 64-bit installer (Audio Kolektyw is x64-only)
 SetCompressor /SOLID lzma
 
 !ifndef VERSION
@@ -16,21 +16,21 @@ SetCompressor /SOLID lzma
   !define SRC_DIR "..\.."
 !endif
 !ifndef OUT_FILE
-  !define OUT_FILE "Virgil-${VERSION}-win64-setup.exe"
+  !define OUT_FILE "AudioKolektyw-${VERSION}-win64-setup.exe"
 !endif
 
 !include "MUI2.nsh"
 !include "x64.nsh"
 !include "LogicLib.nsh"
 
-!define PRODUCT "Virgil Virtual Soundcard"
-!define SERVICE "Virgil"
-!define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Virgil"
-!define FIREWALL_RULE "Virgil Virtual Soundcard (Dante)"
+!define PRODUCT "Audio Kolektyw Virtual Soundcard"
+!define SERVICE "AudioKolektyw"
+!define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\AudioKolektyw"
+!define FIREWALL_RULE "Audio Kolektyw Virtual Soundcard (Dante)"
 
 Name "${PRODUCT}"
 OutFile "${OUT_FILE}"
-InstallDir "$PROGRAMFILES64\Virgil"
+InstallDir "$PROGRAMFILES64\AudioKolektyw"
 InstallDirRegKey HKLM "${UNINST_KEY}" "InstallLocation"
 RequestExecutionLevel admin
 BrandingText "${PRODUCT} ${VERSION}"
@@ -40,24 +40,24 @@ VIAddVersionKey "ProductName" "${PRODUCT}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "FileDescription" "${PRODUCT} installer"
-VIAddVersionKey "LegalCopyright" "Virgil Project"
+VIAddVersionKey "LegalCopyright" "Audio Kolektyw"
 
 !define MUI_ABORTWARNING
 !define MUI_ICON "${SRC_DIR}\branding\virgil.ico"
 !define MUI_UNICON "${SRC_DIR}\branding\virgil.ico"
-!define MUI_WELCOMEPAGE_TEXT "This installs Virgil (Virtual Interface Routing Gateway for Inferno-based Low-latency audio):$\r$\n$\r$\n\
+!define MUI_WELCOMEPAGE_TEXT "This installs Audio Kolektyw Controller (based on Virgil Virtual Soundcard and Inferno):$\r$\n$\r$\n\
   - virgild, a background service that appears in Dante Controller as an audio device \
 (independent; built on the open-source Inferno project)$\r$\n\
-  - an ASIO driver named $\"Virgil$\" for your DAW$\r$\n$\r$\n\
-After installing, open Virgil Control (Start menu or desktop) to pick the \
+  - an ASIO driver named $\"Audio Kolektyw$\" for your DAW$\r$\n$\r$\n\
+After installing, open Audio Kolektyw Controller (Start menu or desktop) to pick the \
 network interface.$\r$\n$\r$\n\
-Virgil is not affiliated with or endorsed by Audinate. Dante is a registered \
+Audio Kolektyw is not affiliated with or endorsed by Audinate. Dante is a registered \
 trademark of Audinate Pty Ltd. ASIO is a trademark and software of Steinberg \
 Media Technologies GmbH."
 !define MUI_FINISHPAGE_SHOWREADME "$INSTDIR\README.md"
 !define MUI_FINISHPAGE_SHOWREADME_TEXT "Open the README"
 !define MUI_FINISHPAGE_RUN
-!define MUI_FINISHPAGE_RUN_TEXT "Open Virgil Control (it also lives in the notification area)"
+!define MUI_FINISHPAGE_RUN_TEXT "Open Audio Kolektyw Controller (it also lives in the notification area)"
 !define MUI_FINISHPAGE_RUN_FUNCTION OpenControl
 
 !insertmacro MUI_PAGE_WELCOME
@@ -119,12 +119,12 @@ FunctionEnd
 !insertmacro StopService ""
 !insertmacro StopService "un."
 
-Section "Virgil" SecMain
+Section "Audio Kolektyw" SecMain
   SectionIn RO
-  StrCpy $ConfDir "$APPDATA\Virgil"
+  StrCpy $ConfDir "$APPDATA\AudioKolektyw"
 
   Call StopService
-  ; Virgil Control (tray) keeps its .exe open: close it while files change.
+  ; Audio Kolektyw Controller (tray) keeps its .exe open: close it while files change.
   nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM virgil-control.exe'
   Pop $0
 
@@ -155,7 +155,7 @@ Section "Virgil" SecMain
   ${EndIf}
   ; Let local users edit the configuration without elevation.
   ; Users may edit the configuration; inherited by files the service writes
-  ; later (saving from Virgil Control replaces the file).
+  ; later (saving from Audio Kolektyw Controller replaces the file).
   nsExec::Exec '"$SYSDIR\icacls.exe" "$ConfDir" /grant *S-1-5-32-545:(OI)(CI)M'
   Pop $0
   nsExec::Exec '"$SYSDIR\icacls.exe" "$ConfDir\virgil.conf" /grant *S-1-5-32-545:M'
@@ -178,7 +178,7 @@ Section "Virgil" SecMain
     nsExec::ExecToLog '"$SYSDIR\sc.exe" create ${SERVICE} binPath= "\"$INSTDIR\virgild.exe\" --service --log \"$ConfDir\virgild.log\"" start= auto DisplayName= "${PRODUCT}"'
   ${EndIf}
   Pop $0
-  nsExec::Exec '"$SYSDIR\sc.exe" description ${SERVICE} "Dante network audio engine for the Virgil virtual soundcard (ASIO)."'
+  nsExec::Exec '"$SYSDIR\sc.exe" description ${SERVICE} "Dante network audio engine for the Audio Kolektyw virtual soundcard (ASIO)."'
   Pop $0
   nsExec::Exec '"$SYSDIR\sc.exe" failure ${SERVICE} reset= 86400 actions= restart/2000/restart/5000/restart/30000'
   Pop $0
@@ -197,21 +197,21 @@ Section "Virgil" SecMain
   Pop $0
 
   ; Start menu.
-  CreateDirectory "$SMPROGRAMS\Virgil"
-  CreateShortcut "$SMPROGRAMS\Virgil\Virgil Control.lnk" "$INSTDIR\virgil-control.exe"
-  CreateShortcut "$DESKTOP\Virgil Control.lnk" "$INSTDIR\virgil-control.exe"
-  CreateShortcut "$SMPROGRAMS\Virgil\Edit configuration.lnk" "$WINDIR\notepad.exe" '"$ConfDir\virgil.conf"'
-  CreateShortcut "$SMPROGRAMS\Virgil\Restart Virgil service.lnk" "$INSTDIR\restart-virgil.cmd"
-  CreateShortcut "$SMPROGRAMS\Virgil\Virgil status.lnk" "$SYSDIR\cmd.exe" '/k ""$INSTDIR\virgild.exe" --status"'
-  CreateShortcut "$SMPROGRAMS\Virgil\Log file.lnk" "$WINDIR\notepad.exe" '"$ConfDir\virgild.log"'
-  CreateShortcut "$SMPROGRAMS\Virgil\README.lnk" "$INSTDIR\README.md"
-  CreateShortcut "$SMPROGRAMS\Virgil\Uninstall.lnk" "$INSTDIR\uninstall.exe"
+  CreateDirectory "$SMPROGRAMS\AudioKolektyw"
+  CreateShortcut "$SMPROGRAMS\AudioKolektyw\Audio Kolektyw Controller.lnk" "$INSTDIR\virgil-control.exe"
+  CreateShortcut "$DESKTOP\Audio Kolektyw Controller.lnk" "$INSTDIR\virgil-control.exe"
+  CreateShortcut "$SMPROGRAMS\AudioKolektyw\Edit configuration.lnk" "$WINDIR\notepad.exe" '"$ConfDir\virgil.conf"'
+  CreateShortcut "$SMPROGRAMS\AudioKolektyw\Restart Audio Kolektyw service.lnk" "$INSTDIR\restart-virgil.cmd"
+  CreateShortcut "$SMPROGRAMS\AudioKolektyw\AudioKolektyw status.lnk" "$SYSDIR\cmd.exe" '/k ""$INSTDIR\virgild.exe" --status"'
+  CreateShortcut "$SMPROGRAMS\AudioKolektyw\Log file.lnk" "$WINDIR\notepad.exe" '"$ConfDir\virgild.log"'
+  CreateShortcut "$SMPROGRAMS\AudioKolektyw\README.lnk" "$INSTDIR\README.md"
+  CreateShortcut "$SMPROGRAMS\AudioKolektyw\Uninstall.lnk" "$INSTDIR\uninstall.exe"
 
   ; Add/Remove Programs.
   WriteUninstaller "$INSTDIR\uninstall.exe"
   WriteRegStr HKLM "${UNINST_KEY}" "DisplayName" "${PRODUCT}"
   WriteRegStr HKLM "${UNINST_KEY}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKLM "${UNINST_KEY}" "Publisher" "Virgil Project"
+  WriteRegStr HKLM "${UNINST_KEY}" "Publisher" "Audio Kolektyw"
   WriteRegStr HKLM "${UNINST_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKLM "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\virgild.exe"
   WriteRegStr HKLM "${UNINST_KEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'
@@ -225,14 +225,14 @@ Section "Uninstall"
   Call un.StopService
   nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM virgil-control.exe'
   Pop $0
-  ; "Start with Windows" is a per-user HKCU Run value written by Virgil
+  ; "Start with Windows" is a per-user HKCU Run value written by Audio Kolektyw
   ; Control (HKLM Run is not used; removed too in case it was added by hand).
   ; Only the uninstalling user's value can be removed here; other users keep
   ; a Run value pointing at the deleted virgil-control.exe, which Windows
   ; skips at sign-in.
-  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Virgil Control"
-  DeleteRegValue HKLM "Software\Microsoft\Windows\CurrentVersion\Run" "Virgil Control"
-  DeleteRegKey HKCU "Software\Virgil"
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Audio Kolektyw Controller"
+  DeleteRegValue HKLM "Software\Microsoft\Windows\CurrentVersion\Run" "Audio Kolektyw Controller"
+  DeleteRegKey HKCU "Software\AudioKolektyw"
   nsExec::Exec '"$SYSDIR\sc.exe" delete ${SERVICE}'
   Pop $0
 
@@ -248,7 +248,7 @@ Section "Uninstall"
   Delete /REBOOTOK "$INSTDIR\VirgilAsio.dll.old"
   Delete /REBOOTOK "$INSTDIR\virgil-latency-probe.exe"
   Delete /REBOOTOK "$INSTDIR\virgil-control.exe"
-  Delete "$DESKTOP\Virgil Control.lnk"
+  Delete "$DESKTOP\Audio Kolektyw Controller.lnk"
   Delete /REBOOTOK "$INSTDIR\README.md"
   Delete /REBOOTOK "$INSTDIR\LICENSE"
   Delete /REBOOTOK "$INSTDIR\NOTICE.md"
@@ -256,7 +256,7 @@ Section "Uninstall"
   Delete /REBOOTOK "$INSTDIR\restart-virgil.cmd"
   Delete /REBOOTOK "$INSTDIR\uninstall.exe"
   RMDir /REBOOTOK "$INSTDIR"
-  RMDir /r "$SMPROGRAMS\Virgil"
+  RMDir /r "$SMPROGRAMS\AudioKolektyw"
   DeleteRegKey HKLM "${UNINST_KEY}"
-  ; The configuration and log in ProgramData\Virgil are kept on purpose.
+  ; The configuration and log in ProgramData\AudioKolektyw are kept on purpose.
 SectionEnd

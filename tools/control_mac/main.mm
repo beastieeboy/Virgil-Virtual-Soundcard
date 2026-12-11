@@ -1,10 +1,10 @@
-// Virgil Control for macOS: menu bar icon, status window with level meters
+// Audio Kolektyw Controller for macOS: menu bar icon, status window with level meters
 // and a settings panel, drawn like the Windows app (shared view code). It
 // talks to virgild over its local control API (127.0.0.1:8480).
 //
-//   Virgil Control.app                  open the window (and the menu bar icon)
-//   .../MacOS/Virgil Control --tray     menu bar icon only (used at login)
-//   .../MacOS/Virgil Control --desktop-audio   also open the Desktop audio window
+//   Audio Kolektyw Controller.app                  open the window (and the menu bar icon)
+//   .../MacOS/Audio Kolektyw Controller --tray     menu bar icon only (used at login)
+//   .../MacOS/Audio Kolektyw Controller --desktop-audio   also open the Desktop audio window
 #import <AppKit/AppKit.h>
 #import <UserNotifications/UserNotifications.h>
 #include <sys/stat.h>
@@ -46,13 +46,13 @@ vc::Status g_latest;  // guarded by g_mutex
 std::atomic<bool> g_visible{false};
 std::atomic<bool> g_quitting{false};
 // Posted by a second launch so the running copy shows its window instead.
-NSString* const kShowNotification = @"org.virgil.control.show";
+NSString* const kShowNotification = @"pl.audiokolektyw.control.show";
 NSImage* g_logo = nil;
 // Desktop audio (this Mac's apps <-> Dante), running for as long as this app.
 std::unique_ptr<desk::Engine> g_desktop;
 bool g_open_desktop = false;  // --desktop-audio
 
-// Virgil's channels as the service reports them, for the Desktop audio window.
+// Audio Kolektyw's channels as the service reports them, for the Desktop audio window.
 damac::ChannelInfo desktop_channels() {
   std::lock_guard<std::mutex> l(g_mutex);
   damac::ChannelInfo c;
@@ -117,7 +117,7 @@ NSString* ns(const std::string& s) {
 }
 
 // UNUserNotificationCenter raises an exception in a process without a bundle
-// identifier; Virgil Control always runs from its .app, but be safe.
+// identifier; Audio Kolektyw Controller always runs from its .app, but be safe.
 bool notifications_available() {
   if (@available(macOS 10.14, *)) return [[NSBundle mainBundle] bundleIdentifier] != nil;
   return false;
@@ -259,7 +259,7 @@ class MacCanvas : public vc::Canvas {
 // ---- helpers -------------------------------------------------------------------------------
 
 std::string bundle_folder() {
-  // .../Folder/Virgil Control.app -> .../Folder
+  // .../Folder/Audio Kolektyw Controller.app -> .../Folder
   return std::string([[[[NSBundle mainBundle] bundlePath] stringByDeletingLastPathComponent] UTF8String]);
 }
 bool exists(const std::string& p) {
@@ -273,14 +273,14 @@ bool portable() {
 
 void alert(NSString* text) {
   NSAlert* a = [[NSAlert alloc] init];
-  a.messageText = @"Virgil";
+  a.messageText = @"Audio Kolektyw";
   a.informativeText = text;
   [NSApp activateIgnoringOtherApps:YES];
   [a runModal];
 }
 
 std::string launch_agent_path() {
-  return std::string([NSHomeDirectory() UTF8String]) + "/Library/LaunchAgents/org.virgil.control.plist";
+  return std::string([NSHomeDirectory() UTF8String]) + "/Library/LaunchAgents/pl.audiokolektyw.control.plist";
 }
 bool autostart_enabled() { return exists(launch_agent_path()); }
 void set_autostart(bool on) {
@@ -291,7 +291,7 @@ void set_autostart(bool on) {
   }
   NSString* exe = [[NSBundle mainBundle] executablePath];
   NSDictionary* plist = @{
-    @"Label" : @"org.virgil.control",
+    @"Label" : @"pl.audiokolektyw.control",
     @"ProgramArguments" : @[ exe, @"--tray" ],
     @"RunAtLoad" : @YES,
     @"LimitLoadToSessionType" : @"Aqua",
@@ -432,7 +432,7 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
 @property(strong) VCView* view;
 @property(strong) NSStatusItem* item;
 @property(strong) NSMenuItem* autostartItem;
-@property(strong) NSMenuItem* runItem;  // Stop Virgil / Start Virgil
+@property(strong) NSMenuItem* runItem;  // Stop Audio Kolektyw / Start Audio Kolektyw
 @property BOOL startHidden;
 // A start/stop/restart request or a settings save is on its way (main thread only).
 @property BOOL busy;
@@ -483,7 +483,7 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
                                                       NSWindowStyleMaskMiniaturizable
                                               backing:NSBackingStoreBuffered
                                                 defer:NO];
-  self.window.title = @"Virgil";
+  self.window.title = @"Audio Kolektyw";
   self.window.delegate = self;
   self.window.releasedWhenClosed = NO;
   if (@available(macOS 10.14, *)) self.window.appearance = [NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];
@@ -495,7 +495,7 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
   NSImage* icon = [g_logo copy];
   icon.size = NSMakeSize(18, 18);
   self.item.button.image = icon;
-  self.item.button.toolTip = @"Virgil";
+  self.item.button.toolTip = @"Audio Kolektyw";
   self.item.menu = [self buildMenu];
   // Ask once (the system remembers the answer; later calls do not prompt).
   // Refused or unavailable: notify() requests are simply dropped.
@@ -532,15 +532,15 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
 // Close (Cmd-W) and an Edit menu so copy and paste work in the settings fields.
 - (NSMenu*)buildMainMenu {
   NSMenu* bar = [[NSMenu alloc] init];
-  NSMenu* app = [[NSMenu alloc] initWithTitle:@"Virgil"];
-  [[app addItemWithTitle:@"About Virgil" action:@selector(about:) keyEquivalent:@""] setTarget:self];
+  NSMenu* app = [[NSMenu alloc] initWithTitle:@"Audio Kolektyw"];
+  [[app addItemWithTitle:@"About Audio Kolektyw" action:@selector(about:) keyEquivalent:@""] setTarget:self];
   [[app addItemWithTitle:@"Check for Updates…" action:@selector(checkForUpdates:) keyEquivalent:@""] setTarget:self];
   [app addItem:[NSMenuItem separatorItem]];
   [[app addItemWithTitle:@"Settings…" action:@selector(showSettings:) keyEquivalent:@","] setTarget:self];
   [app addItem:[NSMenuItem separatorItem]];
-  [app addItemWithTitle:@"Hide Virgil" action:@selector(hide:) keyEquivalent:@"h"];
+  [app addItemWithTitle:@"Hide Audio Kolektyw" action:@selector(hide:) keyEquivalent:@"h"];
   [app addItem:[NSMenuItem separatorItem]];
-  [[app addItemWithTitle:@"Quit Virgil Control" action:@selector(quit:) keyEquivalent:@"q"] setTarget:self];
+  [[app addItemWithTitle:@"Quit Audio Kolektyw Controller" action:@selector(quit:) keyEquivalent:@"q"] setTarget:self];
   [bar addItemWithTitle:@"" action:nil keyEquivalent:@""].submenu = app;
 
   NSMenu* edit = [[NSMenu alloc] initWithTitle:@"Edit"];
@@ -569,11 +569,11 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
     i.target = self;
     return i;
   };
-  add(@"Open Virgil", @selector(showWindow:));
+  add(@"Open Audio Kolektyw", @selector(showWindow:));
   add(@"Settings…", @selector(showSettings:));
   add(@"Desktop audio…", @selector(showDesktopAudio:));
   add(@"Restart audio engine", @selector(restartEngine:));
-  self.runItem = add(@"Stop Virgil", @selector(toggleRunning:));
+  self.runItem = add(@"Stop Audio Kolektyw", @selector(toggleRunning:));
   [m addItem:[NSMenuItem separatorItem]];
   add(@"Dropouts and diagnostics…", @selector(openDiagnostics:));
   add(@"Channel names…", @selector(showChannelNames:));
@@ -581,16 +581,16 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
   add(@"Show log", @selector(showLog:));
   self.autostartItem = add(@"Start at login", @selector(toggleAutostart:));
   add(@"Check for Updates…", @selector(checkForUpdates:));
-  add(@"About Virgil", @selector(about:));
+  add(@"About Audio Kolektyw", @selector(about:));
   [m addItem:[NSMenuItem separatorItem]];
-  add(@"Quit Virgil Control", @selector(quit:));
+  add(@"Quit Audio Kolektyw Controller", @selector(quit:));
   return m;
 }
 
 - (void)menuNeedsUpdate:(NSMenu*)menu {
   self.autostartItem.state = autostart_enabled() ? NSControlStateValueOn : NSControlStateValueOff;
   const vc::Status& s = g_view.status();
-  self.runItem.title = s.state == "stopped" ? @"Start Virgil" : @"Stop Virgil";
+  self.runItem.title = s.state == "stopped" ? @"Start Audio Kolektyw" : @"Stop Audio Kolektyw";
 }
 
 // Menu items (status item menu and the app menu) are enabled here: NSMenu
@@ -627,7 +627,7 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
       }
       int event = 0;  // 1 = service lost, 2 = Dante clock lost, 3 = no clock leader
       if (was_reachable && !s.reachable) event = 1;
-      // Not when Virgil was stopped on purpose (or is restarting).
+      // Not when Audio Kolektyw was stopped on purpose (or is restarting).
       if (s.reachable && s.state == "running" && was_clock == "ptp-locked" && s.clock != "ptp-locked" &&
           !lost_since)
         lost_since = now_ms();
@@ -674,16 +674,16 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
   if (![self.item.button.toolTip isEqualToString:tip]) self.item.button.toolTip = tip;
   if (g_visible) self.view.needsDisplay = YES;
   if (event == 1)
-    notify(@"org.virgil.control.service", @"Virgil service stopped",
+    notify(@"pl.audiokolektyw.control.service", @"Audio Kolektyw service stopped",
            @"Audio to and from the Dante network has stopped.");
   if (event == 2)
-    notify(@"org.virgil.control.clock", @"Dante clock lost",
-           @"Virgil is running on its own clock; check the network connection.");
+    notify(@"pl.audiokolektyw.control.clock", @"Dante clock lost",
+           @"Audio Kolektyw is running on its own clock; check the network connection.");
   if (event == 3) {
     const vc::ClockNotice n = vc::clock_notice(s);
     std::string body = n.title + ".";
     for (const auto& h : n.hints) body += "\n" + h;
-    notify(@"org.virgil.control.clock", ns(n.headline), ns(body));
+    notify(@"pl.audiokolektyw.control.clock", ns(n.headline), ns(body));
   }
 }
 
@@ -729,7 +729,7 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
 }
 - (void)applicationWillTerminate:(NSNotification*)n {
   g_quitting = true;
-  if (g_desktop) g_desktop->shutdown();  // releases its Virgil playback slot, closes its taps
+  if (g_desktop) g_desktop->shutdown();  // releases its Audio Kolektyw playback slot, closes its taps
   // The poll thread is still running: leave without static destructors.
   _exit(0);
 }
@@ -759,18 +759,18 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
 - (void)stopVirgil:(id)sender {
   if (self.busy) return;
   NSAlert* a = [[NSAlert alloc] init];
-  a.messageText = @"Stop Virgil?";
-  a.informativeText = @"Audio to and from the Dante network stops, Virgil leaves the network and the Virgil "
+  a.messageText = @"Stop Audio Kolektyw?";
+  a.informativeText = @"Audio to and from the Dante network stops, Audio Kolektyw leaves the network and the Audio Kolektyw "
                       @"Virtual Soundcard disappears from this Mac until you start it again. It stays stopped "
                       @"after a restart of the Mac.";
   [a addButtonWithTitle:@"Stop"];
   [a addButtonWithTitle:@"Cancel"];
   [NSApp activateIgnoringOtherApps:YES];
   if ([a runModal] != NSAlertFirstButtonReturn) return;
-  [self post:"/api/stop" failure:@"The Virgil service is not running."];
+  [self post:"/api/stop" failure:@"The Audio Kolektyw service is not running."];
 }
 - (void)startVirgil:(id)sender {
-  [self post:"/api/start" failure:@"The Virgil service is not running."];
+  [self post:"/api/start" failure:@"The Audio Kolektyw service is not running."];
 }
 - (void)toggleRunning:(id)sender {
   if (g_view.status().state == "stopped") [self startVirgil:sender];
@@ -778,7 +778,7 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
 }
 
 - (void)restartEngine:(id)sender {
-  [self post:"/api/restart" failure:@"The Virgil service is not running, so the audio engine cannot be restarted."];
+  [self post:"/api/restart" failure:@"The Audio Kolektyw service is not running, so the audio engine cannot be restarted."];
 }
 
 - (void)startService:(id)sender {
@@ -796,11 +796,11 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
   }
   NSDictionary* error = nil;
   NSAppleScript* s = [[NSAppleScript alloc]
-      initWithSource:@"do shell script \"launchctl kickstart -k system/org.virgil.virgild || "
-                     @"launchctl load -w /Library/LaunchDaemons/org.virgil.virgild.plist\" with administrator "
+      initWithSource:@"do shell script \"launchctl kickstart -k system/pl.audiokolektyw.virgild || "
+                     @"launchctl load -w /Library/LaunchDaemons/pl.audiokolektyw.virgild.plist\" with administrator "
                      @"privileges"];
   if (![s executeAndReturnError:&error] && ![error[NSAppleScriptErrorNumber] isEqual:@(-128)])
-    alert(@"Could not start the Virgil service. See the log (Show log) for details.");
+    alert(@"Could not start the Audio Kolektyw service. See the log (Show log) for details.");
 }
 
 // Native windows (windows_mac.mm), one of each.
@@ -815,7 +815,7 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
 }
 
 - (void)showLog:(id)sender {
-  NSString* p = portable() ? ns(bundle_folder() + "/virgild.log") : @"/Library/Logs/Virgil/virgild.log";
+  NSString* p = portable() ? ns(bundle_folder() + "/virgild.log") : @"/Library/Logs/AudioKolektyw/virgild.log";
   if (![[NSFileManager defaultManager] fileExistsAtPath:p]) {
     alert([NSString stringWithFormat:@"No log yet at %@.", p]);
     return;
@@ -851,7 +851,7 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
                               cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
                           timeoutInterval:15];
   [req setValue:@"application/vnd.github+json" forHTTPHeaderField:@"Accept"];
-  [req setValue:@"Virgil-Control" forHTTPHeaderField:@"User-Agent"];
+  [req setValue:@"AudioKolektyw-Controller" forHTTPHeaderField:@"User-Agent"];
   NSURLSessionDataTask* task = [[NSURLSession sharedSession]
       dataTaskWithRequest:req
         completionHandler:^(NSData* data, NSURLResponse* resp, NSError* error) {
@@ -910,12 +910,12 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
               [a runModal];
               return;
             }
-            a.messageText = u.available ? @"An update is available" : @"Virgil is up to date";
-            // A portable copy is replaced by hand: the package installs Virgil on the Mac.
+            a.messageText = u.available ? @"An update is available" : @"Audio Kolektyw is up to date";
+            // A portable copy is replaced by hand: the package installs Audio Kolektyw on the Mac.
             vc::ReleaseAsset pkg;
             const bool can_install = u.available && !portable() && vc::mac_installer(u.latest, &pkg);
             a.informativeText =
-                ns(u.text + (can_install   ? "\n\nVirgil Control can install it now (an administrator's password is "
+                ns(u.text + (can_install   ? "\n\nAudio Kolektyw Controller can install it now (an administrator's password is "
                                              "needed; settings are kept). Audio on this Mac stops for a few seconds "
                                              "while it installs."
                              : u.available ? "\n\nDownload it from the release page, then install it "
@@ -944,10 +944,10 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
 - (void)about:(id)sender {
   [NSApp activateIgnoringOtherApps:YES];
   [NSApp orderFrontStandardAboutPanelWithOptions:@{
-    @"ApplicationName" : @"Virgil",
+    @"ApplicationName" : @"Audio Kolektyw",
     @"ApplicationVersion" : @VIRGIL_VERSION,
     @"Credits" : [[NSAttributedString alloc]
-        initWithString:@"Virtual Interface Routing Gateway for Inferno-based Low-latency audio.\n\nA virtual "
+        initWithString:@"Audio Kolektyw Controller, based on Virgil Virtual Soundcard (Audbol, Bio00) and Inferno (teodly).\n\nA virtual "
                        @"soundcard for Dante® networks, built on Inferno. Independent project: not "
                        @"affiliated with or endorsed by Audinate. Dante is a registered trademark of Audinate "
                        @"Pty Ltd. Licensed under the GPLv3."],
@@ -988,7 +988,7 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
     on_main(^{
       self.settingsLoading = NO;
       if (c.status != 200) {
-        alert(@"The Virgil service is not running, so its settings cannot be changed now.");
+        alert(@"The Audio Kolektyw service is not running, so its settings cannot be changed now.");
         return;
       }
       [self openSettings:c.body interfaces:ifs remote:remote suggestion:sug];
@@ -1180,12 +1180,12 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
                                         target:nil
                                         action:nil];
   wifi.state = f.wifi ? NSControlStateValueOn : NSControlStateValueOff;
-  NSButton* awdl = [NSButton checkboxWithTitle:@"Pause AirDrop/AWDL while Virgil runs (steadier at low latency)"
+  NSButton* awdl = [NSButton checkboxWithTitle:@"Pause AirDrop/AWDL while Audio Kolektyw runs (steadier at low latency)"
                                         target:nil
                                         action:nil];
   awdl.state = f.pause_awdl ? NSControlStateValueOn : NSControlStateValueOff;
-  awdl.toolTip = @"Keeps awdl0 off while Virgil runs: AirDrop, AirPlay to nearby devices, Sidecar and Universal "
-                 @"Control stop working meanwhile. Turned back on when Virgil stops.";
+  awdl.toolTip = @"Keeps awdl0 off while Audio Kolektyw runs: AirDrop, AirPlay to nearby devices, Sidecar and Universal "
+                 @"Control stop working meanwhile. Turned back on when Audio Kolektyw stops.";
   NSButton* workgroup =
       [NSButton checkboxWithTitle:@"Audio threads in an Audio Workgroup (experimental)"
                            target:nil
@@ -1300,7 +1300,7 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
                                             styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable
                                               backing:NSBackingStoreBuffered
                                                 defer:NO];
-  w.title = @"Virgil Settings";
+  w.title = @"Audio Kolektyw Settings";
   w.releasedWhenClosed = NO;
   VCSettingsCloser* closer = [[VCSettingsCloser alloc] init];
   w.delegate = closer;

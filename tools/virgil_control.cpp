@@ -1,4 +1,4 @@
-// Virgil Control: opens the virgild control panel in the default browser.
+// Audio Kolektyw Controller: opens the virgild control panel in the default browser.
 //
 // If no virgild is answering and a virgild binary sits next to this program (the
 // portable downloads), it is started first, using virgil.conf from the same
@@ -115,7 +115,7 @@ std::string find_daemon_dir() {
   const std::string here = exe_dir();
   std::vector<std::string> dirs = {here};
 #if defined(__APPLE__)
-  dirs.push_back(here + "/../../..");  // Virgil Control.app/Contents/MacOS -> folder
+  dirs.push_back(here + "/../../..");  // Audio Kolektyw Controller.app/Contents/MacOS -> folder
 #endif
   for (const auto& d : dirs) {
 #if !defined(_WIN32) && !defined(__APPLE__)
@@ -191,7 +191,7 @@ void open_url(const std::string& url) {
 
 void message(const std::string& text) {
 #if defined(_WIN32)
-  MessageBoxA(nullptr, text.c_str(), "Virgil Control", MB_OK | MB_ICONINFORMATION);
+  MessageBoxA(nullptr, text.c_str(), "Audio Kolektyw Controller", MB_OK | MB_ICONINFORMATION);
 #else
   std::fprintf(stderr, "%s\n", text.c_str());
 #if defined(__APPLE__)
@@ -199,7 +199,7 @@ void message(const std::string& text) {
   std::string esc;
   for (char c : text) esc += (c == '"' || c == '\\') ? std::string("\\") + c : std::string(1, c);
   const std::string cmd = "/usr/bin/osascript -e 'display dialog \"" + esc +
-                          "\" with title \"Virgil Control\" buttons {\"OK\"}' >/dev/null 2>&1";
+                          "\" with title \"Audio Kolektyw Controller\" buttons {\"OK\"}' >/dev/null 2>&1";
   if (std::system(cmd.c_str()) != 0) { /* dialog unavailable: stderr already has it */ }
 #endif
 #endif
@@ -210,7 +210,7 @@ int run(int argc, char** argv) {
   for (int i = 1; i < argc; ++i) {
     if (!std::strcmp(argv[i], "--port") && i + 1 < argc) port = unsigned(std::atoi(argv[++i]));
     else if (!std::strcmp(argv[i], "-h") || !std::strcmp(argv[i], "--help")) {
-      std::printf("usage: virgil-control [--port N]\nOpens the Virgil control panel in your browser.\n");
+      std::printf("usage: virgil-control [--port N]\nOpens the Audio Kolektyw control panel in your browser.\n");
       return 0;
     }
   }
@@ -223,9 +223,9 @@ int run(int argc, char** argv) {
   if (!panel_up(port)) {
     const std::string dir = find_daemon_dir();
     if (dir.empty()) {
-      message("The Virgil service is not running.\n\nStart it (Windows: Start menu > Virgil > Restart "
-              "Virgil service; macOS: sudo launchctl kickstart -k system/org.virgil.virgild; Linux: sudo "
-              "systemctl start virgild) and open Virgil Control again.");
+      message("The Audio Kolektyw service is not running.\n\nStart it (Windows: Start menu > Audio Kolektyw > Restart "
+              "Audio Kolektyw service; macOS: sudo launchctl kickstart -k system/pl.audiokolektyw.virgild; Linux: sudo "
+              "systemctl start virgild) and open Audio Kolektyw Controller again.");
       return 1;
     }
     if (!start_daemon(dir, port)) {
