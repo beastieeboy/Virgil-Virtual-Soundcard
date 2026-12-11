@@ -167,7 +167,7 @@ NSColor* color(unsigned c, float a = 1.f) {
 NSFont* make_font(vc::Font f) {
   switch (f) {
     case vc::Font::Title: return [NSFont systemFontOfSize:17 weight:NSFontWeightSemibold];
-    case vc::Font::Big: return [NSFont systemFontOfSize:15 weight:NSFontWeightSemibold];
+    case vc::Font::Big: return [NSFont systemFontOfSize:22 weight:NSFontWeightSemibold];
     case vc::Font::Small: return [NSFont systemFontOfSize:10.5];
     case vc::Font::Mono:
       if (@available(macOS 10.15, *)) return [NSFont monospacedSystemFontOfSize:11 weight:NSFontWeightRegular];

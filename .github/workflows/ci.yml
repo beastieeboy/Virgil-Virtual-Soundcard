@@ -5,64 +5,29 @@ on:
   pull_request:
 
 jobs:
-  linux:
+  # The service and its tests (Linux runners are quick to get).
+  service-tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - run: .github/apt-install.sh libasound2-dev libgtk-3-dev
       - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build -j
       - run: ctest --test-dir build --output-on-failure
 
-  # 64-bit ARM (Raspberry Pi): cross-build, then run the tests under QEMU.
-  linux-arm64:
-    runs-on: ubuntu-22.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - run: .github/setup-arm64-cross.sh
-      - run: .github/apt-install.sh qemu-user
-      - run: cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=cmake/aarch64-linux-gnu.cmake -DCMAKE_BUILD_TYPE=Release
-      - run: cmake --build build -j
-      - run: |
-          export QEMU_LD_PREFIX=/usr/aarch64-linux-gnu
-          qemu-aarch64 build/tests/virgil_unit_tests
-          qemu-aarch64 build/tests/virgil_loopback_test
-
+  # Audio Kolektyw Controller for Apple silicon (M-series Macs).
   macos:
     runs-on: macos-15
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
-      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+      - run: rustup target add aarch64-apple-darwin
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0
       - run: cmake --build build -j
       - run: ctest --test-dir build --output-on-failure
-      - uses: actions/upload-artifact@v4
-        with:
-          name: AudioKolektyw.driver
-          path: build/drivers/coreaudio/AudioKolektyw.driver
       # Installer (.pkg, ad-hoc signed) and portable zip for testing on a Mac.
       - run: packaging/macos/build-pkg.sh
       - uses: actions/upload-artifact@v4
         with:
           name: AudioKolektyw-macos
           path: dist/*
-
-  windows:
-    runs-on: windows-2022
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - name: Fetch ASIO SDK (not redistributed with Audio Kolektyw)
-        shell: pwsh
-        continue-on-error: true
-        run: |
-          Invoke-WebRequest https://www.steinberg.net/asiosdk -OutFile asiosdk.zip
-          Expand-Archive asiosdk.zip -DestinationPath asio
-          $sdk = (Get-ChildItem asio -Directory | Select-Object -First 1).FullName
-          "ASIO_SDK_DIR=$sdk" | Out-File -FilePath $env:GITHUB_ENV -Append
-      - run: cmake -S . -B build -DASIO_SDK_DIR="${{ env.ASIO_SDK_DIR }}"
-      - run: cmake --build build --config Release -j
-      - run: ctest --test-dir build -C Release --output-on-failure

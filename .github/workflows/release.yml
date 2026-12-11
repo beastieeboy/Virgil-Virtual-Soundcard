@@ -17,7 +17,7 @@ on:
       platforms:
         description: "Which platforms to build and release"
         type: choice
-        options: [all, windows, macos, linux, raspberry-pi]
+        options: [all, macos]
         default: all
       draft:
         description: "Create the release as a private draft (visible to maintainers only until published)"
@@ -61,89 +61,6 @@ jobs:
           fi
           echo "Release $TAG matches CMakeLists.txt ($want)."
 
-  linux-packages:
-    needs: version-check
-    if: ${{ github.event.inputs.platforms == '' || github.event.inputs.platforms == 'all' || github.event.inputs.platforms == 'linux' }}
-    # Oldest supported runner, so the packages install on Debian 12 /
-    # Ubuntu 22.04 and newer (libc6 >= 2.34, libasound2).
-    runs-on: ubuntu-22.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - run: .github/apt-install.sh libasound2-dev libgtk-3-dev rpm dpkg-dev
-      - run: packaging/linux/build-packages.sh all
-      - uses: actions/upload-artifact@v4
-        with: { name: linux-packages, path: "dist/*" }
-
-  linux-portable:
-    needs: version-check
-    if: ${{ github.event.inputs.platforms == '' || github.event.inputs.platforms == 'all' || github.event.inputs.platforms == 'linux' }}
-    # Oldest supported runner: the tarball then runs on glibc 2.35 and newer.
-    runs-on: ubuntu-22.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - run: .github/apt-install.sh libasound2-dev libgtk-3-dev
-      - run: packaging/linux/build-packages.sh portable
-      - uses: actions/upload-artifact@v4
-        with: { name: linux-portable, path: "dist/*.tar.gz" }
-
-  raspberry-pi:
-    needs: version-check
-    if: ${{ github.event.inputs.platforms == '' || github.event.inputs.platforms == 'all' || github.event.inputs.platforms == 'raspberry-pi' }}
-    # 64-bit ARM .deb and tarball, cross-built on the oldest supported runner
-    # so they install on Raspberry Pi OS 12 (bookworm) 64-bit and newer.
-    runs-on: ubuntu-22.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - run: .github/setup-arm64-cross.sh
-      - run: VIRGIL_ARCH=arm64 packaging/linux/build-packages.sh deb
-      - run: VIRGIL_ARCH=arm64 packaging/linux/build-packages.sh portable
-      # One-file installer: the .deb with a script that sets everything up.
-      - run: packaging/raspberry-pi/build-installer.sh dist/virgil_*_arm64.deb
-      - uses: actions/upload-artifact@v4
-        with: { name: raspberry-pi, path: "dist/*" }
-
-  windows:
-    needs: version-check
-    if: ${{ github.event.inputs.platforms == '' || github.event.inputs.platforms == 'all' || github.event.inputs.platforms == 'windows' }}
-    # Cross-built with MinGW-w64 + NSIS, the toolchain the installer was
-    # developed and tested with; binaries are statically linked.
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - run: .github/apt-install.sh g++-mingw-w64-x86-64 nsis zip
-      - run: rustup target add x86_64-pc-windows-gnu
-      - name: Fetch the Steinberg ASIO SDK (not redistributed with Audio Kolektyw)
-        run: |
-          curl -fsSL -o asiosdk.zip https://www.steinberg.net/asiosdk
-          unzip -q asiosdk.zip -d asio
-          echo "ASIO_SDK_DIR=$(find "$PWD/asio" -maxdepth 3 -name asio.h -path '*/common/*' -printf '%h\n' | head -1 | xargs dirname)" >> "$GITHUB_ENV"
-      # The ASIO driver is distributed under the GPLv3 option of the ASIO SDK
-      # licence: refuse to build a release from an SDK that does not offer it.
-      - name: Check the ASIO SDK licence
-        run: |
-          lic=$(grep -rlis "GNU GENERAL PUBLIC LICENSE" asio | head -1 || true)
-          if [ -z "$lic" ]; then
-            echo "::error::The downloaded ASIO SDK does not offer the GPLv3; not building a distributable ASIO driver."
-            exit 1
-          fi
-          echo "GPLv3 licence text found in the ASIO SDK: $lic"
-          head -20 "$lic"
-      - run: packaging/windows/build-installer.sh
-      # GPL corresponding source for the parts of the ASIO SDK compiled into
-      # VirgilAsio.dll (three headers), with Steinberg's licence files.
-      - name: Package ASIO SDK source used by the driver
-        run: |
-          mkdir -p asio-src
-          cp "$ASIO_SDK_DIR"/common/asio.h "$ASIO_SDK_DIR"/common/asiosys.h "$ASIO_SDK_DIR"/common/iasiodrv.h asio-src/
-          find asio -maxdepth 3 -type f \( -iname '*licen*' -o -iname '*copying*' -o -iname 'readme*' \) -exec cp {} asio-src/ \;
-          (cd asio-src && zip -q ../dist/asio-sdk-headers-source.zip *)
-      - uses: actions/upload-artifact@v4
-        with: { name: windows, path: "dist/*" }
-
   macos:
     needs: version-check
     if: ${{ github.event.inputs.platforms == '' || github.event.inputs.platforms == 'all' || github.event.inputs.platforms == 'macos' }}
@@ -151,7 +68,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: rustup target add aarch64-apple-darwin
       # Signing needs the Developer ID certificate in a keychain on the runner.
       # Without the MACOS_CERT_P12 secret (base64 .p12) the identity secrets
       # are ignored and the package is built unsigned (ad-hoc signed), as
@@ -209,7 +126,7 @@ jobs:
       ${{ !cancelled() && !contains(needs.*.result, 'failure') &&
           (startsWith(github.ref, 'refs/tags/v') ||
            (github.event_name == 'workflow_dispatch' && startsWith(github.event.inputs.version, 'v'))) }}
-    needs: [version-check, linux-packages, linux-portable, raspberry-pi, windows, macos]
+    needs: [version-check, macos]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:

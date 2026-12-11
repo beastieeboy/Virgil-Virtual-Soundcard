@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Audio Kolektyw Controller
-Comment=Audio Kolektyw virtual soundcard status in the system tray
-Exec=virgil-control --tray
-Icon=virgil
-Terminal=false
-NoDisplay=true
-X-GNOME-Autostart-enabled=true

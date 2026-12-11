@@ -4,6 +4,8 @@
 - **Renamed to Audio Kolektyw Controller** (based on Virgil 0.9.4bio): app `Audio Kolektyw Controller.app`, Core Audio driver `AudioKolektyw.driver` with its own factory UUID, bundle and package identifiers `pl.audiokolektyw.*`, service `pl.audiokolektyw.virgild`, files in `/Library/Application Support/AudioKolektyw` and `/Library/Logs/AudioKolektyw`, shared memory `/akolektyw-soundcard`.
 - **Dante Controller name** `AudioKolektyw-<computer>` (computer name cut to 17 characters to stay within Dante's 31), manufacturer "Audio Kolektyw", model "Audio Kolektyw Virtual Soundcard".
 - **New logo and look**: neon "AK" in a ring of glowing meter lights; the status window and web panel use a dark navy theme with glowing meters, status lights and buttons.
+- **Main window like a virtual soundcard panel**: a glowing power button (Start / Stop), tiles for channels, sample rate, latency, network, clock and apps, and a glowing LED per channel instead of meter bars.
+- **macOS on Apple silicon only** (arm64, macOS 14+): the Windows, Linux, Raspberry Pi and Intel builds, drivers and packages are removed. The service still builds on Linux for the tests.
 - The macOS installer stops an installed original Virgil service (same Dante ports). Updates are checked at beastieeboy/Virgil-Virtual-Soundcard.
 
 ## 0.9.4bio (2026-12-11)

@@ -2,8 +2,9 @@
 
 # Audio Kolektyw Controller
 
-Wirtualna karta dźwiękowa Dante dla macOS (oraz Windows i Linux) w wersji
-Audio Kolektyw. To zmodyfikowany
+Wirtualna karta dźwiękowa Dante (jak Dante Virtual Soundcard) w wersji
+Audio Kolektyw, **tylko dla macOS 14+ na Apple silicon (M1–M4)**. Wersje na
+Windows, Linuksa i Intela są usunięte. To zmodyfikowany
 [Virgil Virtual Soundcard](https://github.com/Audbol/Virgil-Virtual-Soundcard)
 (z forka [Bio00](https://github.com/Bio00/Virgil-Virtual-Soundcard), wydanie
 0.9.4bio), zbudowany na [Inferno](https://github.com/teodly/inferno).

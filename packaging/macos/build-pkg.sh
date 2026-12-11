@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build AudioKolektyw-<version>-macos.pkg (universal arm64 + x86_64) into ./dist.
+# Build AudioKolektyw-<version>-macos.pkg (Apple silicon, arm64, macOS 14+) into ./dist.
 #   packaging/macos/build-pkg.sh
 # VIRGIL_BUILD_SUFFIX=-dcfix marks a patched build: AudioKolektyw-<version>-dcfix-macos.pkg,
 # and Audio Kolektyw shows version <version>-dcfix.
@@ -17,7 +17,7 @@ export VIRGIL_BUILD_SUFFIX
 cd "$(dirname "$0")/../.."
 build=build-macos-release
 cmake -S . -B "$build" -DCMAKE_BUILD_TYPE=Release -DVIRGIL_BUILD_TESTS=OFF \
-	-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 \
+	-DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 \
 	-DVIRGIL_VERSION_SUFFIX="${VIRGIL_BUILD_SUFFIX:-}"
 cmake --build "$build" -j
 version=$(sed -n 's/^CMAKE_PROJECT_VERSION:STATIC=//p' "$build/CMakeCache.txt")
