@@ -124,11 +124,18 @@ std::string remote_access_problem(const SettingsForm& f);
 // Write the form back into the configuration text.
 std::string apply_settings(const std::string& conf, const SettingsForm& f);
 
+// The fields the user changed in the dialog (`edited` differs from `opened`,
+// the form as the dialog showed it) applied over `current`, the form of the
+// configuration as it is now. Fields left alone keep the current value, so a
+// dialog open for a while does not put back values changed elsewhere since.
+SettingsForm merge_settings(const SettingsForm& opened, const SettingsForm& edited, const SettingsForm& current);
+
 // POSTs the configuration; on failure `error` holds a message for the user.
-// Applies the form to the configuration as it is now (fetched again, so
-// changes made elsewhere while the dialog was open, such as Stop or a channel
-// renamed in Dante Controller, are kept) and saves it; retries when it
+// Applies the fields changed in the form (see merge_settings) to the
+// configuration as it is now (fetched again, so changes made elsewhere while
+// the dialog was open, such as Stop, a channel renamed in Dante Controller or
+// a latency set through the API, are kept) and saves it; retries when it
 // changes in between.
-bool save_settings(unsigned port, const SettingsForm& f, std::string* error);
+bool save_settings(unsigned port, const SettingsForm& opened, const SettingsForm& f, std::string* error);
 
 }  // namespace vc

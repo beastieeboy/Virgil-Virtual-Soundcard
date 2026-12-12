@@ -334,11 +334,52 @@ std::string remote_access_problem(const SettingsForm& f) {
   return "";
 }
 
-bool save_settings(unsigned port, const SettingsForm& f, std::string* error) {
+namespace {
+std::string iface_name(const SettingsForm& f) {
+  if (f.iface_index > 0 && size_t(f.iface_index) <= f.ifaces.size()) return f.ifaces[size_t(f.iface_index) - 1].name;
+  return std::string();
+}
+}  // namespace
+
+SettingsForm merge_settings(const SettingsForm& opened, const SettingsForm& edited, const SettingsForm& current) {
+  SettingsForm m = current;
+#define VC_TAKE(field) \
+  if (!(edited.field == opened.field)) m.field = edited.field
+  VC_TAKE(name);
+  VC_TAKE(rate_index);
+  VC_TAKE(tx_channels);
+  VC_TAKE(rx_channels);
+  VC_TAKE(rx_latency_ms);
+  VC_TAKE(tx_latency_ms);
+  VC_TAKE(tick_us);
+  VC_TAKE(tx_packet_frames);
+  VC_TAKE(tx_wake_margin_us);
+  VC_TAKE(output_margin_us);
+  VC_TAKE(local_clock);
+  VC_TAKE(master_capable);
+  VC_TAKE(wifi);
+  VC_TAKE(pause_awdl);
+  VC_TAKE(audio_workgroup);
+  VC_TAKE(remote_access);
+  VC_TAKE(remote_password);
+#undef VC_TAKE
+  // The interface by name: the lists can differ (an adapter plugged in).
+  if (iface_name(edited) != iface_name(opened)) {
+    m.ifaces = edited.ifaces;
+    m.iface_index = edited.iface_index;
+  }
+  return m;
+}
+
+bool save_settings(unsigned port, const SettingsForm& opened, const SettingsForm& f, std::string* error) {
   for (int attempt = 0; attempt < 4; ++attempt) {
     ConfigText fresh;
     if (!fetch_config(port, &fresh, error)) return false;
-    const SaveResult r = save_config_text(port, apply_settings(fresh.text, f), fresh.version);
+    // The interface list of the dialog keeps the current interface findable
+    // by name in the merged form.
+    const SettingsForm current = load_settings(fresh.text, f.ifaces);
+    const SettingsForm merged = merge_settings(opened, f, current);
+    const SaveResult r = save_config_text(port, apply_settings(fresh.text, merged), fresh.version);
     if (r.ok) return true;
     if (r.conflict) continue;  // changed meanwhile: apply again
     if (error) *error = r.error;

@@ -2431,4 +2431,30 @@ TEST(shm_anchor_rejects_implausible_rate) {
   }
 }
 
+TEST(control_settings_merge_keeps_changes_made_elsewhere) {
+  // The dialog was opened with old values; meanwhile the latencies were set
+  // through the API. Changing only the interface must not put them back.
+  std::vector<vc::Interface> ifs(2);
+  ifs[0].name = "en14";
+  ifs[0].address = "169.254.1.1";
+  ifs[1].name = "en7";
+  ifs[1].address = "169.254.2.2";
+  const std::string old_conf = "[device]\ninterface = en14\nlatency_us = 500\noutput_margin_us = 1000\n";
+  const std::string now_conf = "[device]\ninterface = en14\nlatency_us = 2500\noutput_margin_us = 400\n";
+  const vc::SettingsForm opened = vc::load_settings(old_conf, ifs);
+  vc::SettingsForm edited = opened;
+  edited.iface_index = 2;  // en7
+  const vc::SettingsForm current = vc::load_settings(now_conf, ifs);
+  const vc::SettingsForm m = vc::merge_settings(opened, edited, current);
+  CHECK(m.rx_latency_ms == "2.5" && m.output_margin_us == 400);
+  const std::string out = vc::apply_settings(now_conf, m);
+  CHECK(out.find("interface = en7") != std::string::npos);
+  CHECK(out.find("latency_us = 2500") != std::string::npos && out.find("output_margin_us = 400") != std::string::npos);
+  // A field the user did change wins.
+  edited.rx_latency_ms = "1";
+  CHECK(vc::merge_settings(opened, edited, current).rx_latency_ms == "1");
+  // Nothing changed: the current configuration as it is.
+  CHECK(vc::apply_settings(now_conf, vc::merge_settings(opened, opened, current)) == vc::apply_settings(now_conf, current));
+}
+
 TEST_MAIN()

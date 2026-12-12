@@ -441,6 +441,7 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
 @property(strong) NSWindow* settingsWindow;
 @property(strong) NSTextField* settingsError;
 @property(copy) vc::SettingsForm (^settingsCollect)(void);  // the form's fields
+@property(copy) vc::SettingsForm (^settingsOpened)(void);   // the form as the dialog first showed it
 @property(copy) std::string (^settingsProblem)(void);  // why the form cannot be saved, or ""
 @property(strong) NSArray* settingsTargets;  // VCBlockTargets of the open settings dialog
 @end
@@ -1019,10 +1020,11 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
     return;
   }
   const vc::SettingsForm form = self.settingsCollect();
+  const vc::SettingsForm opened = self.settingsOpened ? self.settingsOpened() : form;
   self.busy = YES;
   dispatch_async(background(), ^{
     std::string e;
-    const bool ok = vc::save_settings(g_port, form, &e);
+    const bool ok = vc::save_settings(g_port, opened, form, &e);
     on_main(^{
       self.busy = NO;
       if (ok) {
@@ -1039,6 +1041,7 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
   self.settingsWindow = nil;
   self.settingsError = nil;
   self.settingsCollect = nil;
+  self.settingsOpened = nil;
   self.settingsProblem = nil;
   self.settingsTargets = nil;
 }
@@ -1048,6 +1051,7 @@ constexpr NSModalResponse kSettingsApply = 1, kSettingsCancel = 2, kSettingsName
               remote:(const RemoteInfo&)remote
           suggestion:(const vc::TxSuggestion&)sug {
   const vc::SettingsForm f = vc::load_settings(conf, ifs);
+  self.settingsOpened = ^vc::SettingsForm(void) { return f; };
 
   auto label = [](NSString* s) {
     NSTextField* t = [NSTextField labelWithString:s];
