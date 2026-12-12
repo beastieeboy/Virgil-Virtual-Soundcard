@@ -20,6 +20,34 @@ static SLOW_SENDS: AtomicU64 = AtomicU64::new(0);
 static MAX_OVERSLEEP_NS: AtomicU64 = AtomicU64::new(0);
 static LATE_SLEEPS: AtomicU64 = AtomicU64::new(0);
 
+/// Audio Kolektyw patch: fine histograms of the sending thread's timing, to
+/// see how small the wake margin can go on this computer. Bucket i counts
+/// values below HIST_EDGES_US[i] (and at least the edge before it); the last
+/// bucket counts the rest. Cumulative since start.
+pub const HIST_EDGES_US: [u64; 11] = [50, 100, 150, 200, 250, 300, 400, 500, 750, 1000, 2000];
+pub const HIST_BUCKETS: usize = HIST_EDGES_US.len() + 1;
+#[allow(clippy::declare_interior_mutable_const)]
+const ZERO: AtomicU64 = AtomicU64::new(0);
+static LAG_HIST: [AtomicU64; HIST_BUCKETS] = [ZERO; HIST_BUCKETS];
+static OVERSLEEP_HIST: [AtomicU64; HIST_BUCKETS] = [ZERO; HIST_BUCKETS];
+static SEND_HIST: [AtomicU64; HIST_BUCKETS] = [ZERO; HIST_BUCKETS];
+
+fn bucket_of_us(us: u64) -> usize {
+  HIST_EDGES_US.iter().position(|&e| us < e).unwrap_or(HIST_EDGES_US.len())
+}
+
+fn hist_add(h: &[AtomicU64; HIST_BUCKETS], ns: u64) {
+  h[bucket_of_us(ns / 1000)].fetch_add(1, Ordering::Relaxed);
+}
+
+fn hist_load(h: &[AtomicU64; HIST_BUCKETS]) -> [u64; HIST_BUCKETS] {
+  let mut out = [0u64; HIST_BUCKETS];
+  for (o, a) in out.iter_mut().zip(h.iter()) {
+    *o = a.load(Ordering::Relaxed);
+  }
+  out
+}
+
 /// A send() or a sleep longer than this (beyond what was asked) is counted:
 /// at the low transmit latencies one such call is enough for a dropout.
 pub const SLOW_CALL_NS: u64 = 1_000_000;
@@ -61,6 +89,12 @@ pub struct TxStats {
   pub max_oversleep_ns: u64,
   /// Sleeps that overshot by more than SLOW_CALL_NS (since start).
   pub late_sleeps: u64,
+  /// Histograms (bucket edges HIST_EDGES_US, cumulative since start) of the
+  /// worst lag of each running wakeup, of every sleep overshoot and of every
+  /// send() of a media packet.
+  pub lag_hist: [u64; HIST_BUCKETS],
+  pub oversleep_hist: [u64; HIST_BUCKETS],
+  pub send_hist: [u64; HIST_BUCKETS],
 }
 
 /// A running flow woke `lag_samples` late and skipped `dropped_samples`.
@@ -99,6 +133,14 @@ pub(crate) fn wakeup_lag(lag_samples: u64, sample_rate: u32) {
   }
 }
 
+/// The worst lag of the running flows in a wakeup that measured one (call
+/// once per such wakeup): the fine histogram.
+pub(crate) fn running_wakeup_lag(lag_samples: u64, sample_rate: u32) {
+  if sample_rate > 0 {
+    hist_add(&LAG_HIST, lag_samples.saturating_mul(1_000_000_000) / sample_rate as u64);
+  }
+}
+
 /// A wakeup measured the lag of at least one running flow (call once per
 /// wakeup, after wakeup_lag).
 pub(crate) fn running_wakeup() {
@@ -107,6 +149,7 @@ pub(crate) fn running_wakeup() {
 
 /// One send() of a media packet took `ns` (call for every packet).
 pub(crate) fn send_duration(ns: u64) {
+  hist_add(&SEND_HIST, ns);
   MAX_SEND_NS.fetch_max(ns, Ordering::Relaxed);
   if ns > SLOW_CALL_NS {
     SLOW_SENDS.fetch_add(1, Ordering::Relaxed);
@@ -115,6 +158,7 @@ pub(crate) fn send_duration(ns: u64) {
 
 /// The thread woke up `ns` later than it asked to (call after every sleep).
 pub(crate) fn oversleep(ns: u64) {
+  hist_add(&OVERSLEEP_HIST, ns);
   MAX_OVERSLEEP_NS.fetch_max(ns, Ordering::Relaxed);
   if ns > SLOW_CALL_NS {
     LATE_SLEEPS.fetch_add(1, Ordering::Relaxed);
@@ -139,6 +183,9 @@ pub fn take() -> TxStats {
     slow_sends: SLOW_SENDS.load(Ordering::Relaxed),
     max_oversleep_ns: MAX_OVERSLEEP_NS.swap(0, Ordering::Relaxed),
     late_sleeps: LATE_SLEEPS.load(Ordering::Relaxed),
+    lag_hist: hist_load(&LAG_HIST),
+    oversleep_hist: hist_load(&OVERSLEEP_HIST),
+    send_hist: hist_load(&SEND_HIST),
   }
 }
 
@@ -168,6 +215,24 @@ mod tests {
     assert_eq!(after.send_errors - before.send_errors, 1);
     assert_eq!(after.running_wakeups - before.running_wakeups, 1);
     assert_eq!(take().max_lag_samples, 0); // reset by take()
+  }
+
+  #[test]
+  fn histograms() {
+    let _g = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+    assert_eq!(bucket_of_us(0), 0);
+    assert_eq!(bucket_of_us(49), 0);
+    assert_eq!(bucket_of_us(50), 1);
+    assert_eq!(bucket_of_us(299), 5);
+    assert_eq!(bucket_of_us(2000), HIST_BUCKETS - 1);
+    let before = take();
+    running_wakeup_lag(12, 48000); // 250 us
+    oversleep(30_000);
+    send_duration(5_000_000);
+    let after = take();
+    assert_eq!(after.lag_hist[5] - before.lag_hist[5], 1);
+    assert_eq!(after.oversleep_hist[0] - before.oversleep_hist[0], 1);
+    assert_eq!(after.send_hist[HIST_BUCKETS - 1] - before.send_hist[HIST_BUCKETS - 1], 1);
   }
 
   #[test]

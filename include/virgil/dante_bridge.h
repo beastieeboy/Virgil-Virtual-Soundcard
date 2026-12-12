@@ -52,6 +52,11 @@ typedef struct VgDanteRxStats {
   uint64_t max_lead_samples; // furthest ahead since the last call
 } VgDanteRxStats;
 
+// Bucket edges of the transmit histograms, in microseconds (must match
+// tx_stats::HIST_EDGES_US in Inferno).
+#define VG_TX_HIST_BUCKETS 12
+#define VG_TX_HIST_EDGES_US {50, 100, 150, 200, 250, 300, 400, 500, 750, 1000, 2000}
+
 typedef struct VgDanteTxStats {
   uint64_t late_wakeups;     // sending thread woke after the transmit latency: audio dropped
   uint64_t dropped_samples;  // samples per channel skipped by those late wakeups
@@ -77,6 +82,12 @@ typedef struct VgDanteTxStats {
   uint64_t slow_sends;
   uint64_t max_oversleep_ns;
   uint64_t late_sleeps;
+  // Fine histograms (cumulative): bucket i counts values below
+  // VG_TX_HIST_EDGES_US[i], the last bucket the rest. Worst lag of each
+  // running wakeup, every sleep overshoot, every send() of a media packet.
+  uint64_t lag_hist[VG_TX_HIST_BUCKETS];
+  uint64_t oversleep_hist[VG_TX_HIST_BUCKETS];
+  uint64_t send_hist[VG_TX_HIST_BUCKETS];
 } VgDanteTxStats;
 
 // Starts the Dante device. Returns an opaque handle, or NULL on failure.

@@ -9,6 +9,7 @@
 #pragma once
 
 #include <array>
+#include <cstdint>
 #include <atomic>
 #include <memory>
 #include <mutex>
@@ -25,6 +26,18 @@ namespace virgil {
 
 // Counters for the diagnostics view, sampled once a second. Totals are since
 // the engine started, except the receive counters (since the process did).
+// Diagnostics histograms: bucket i counts values below edge i (and at least
+// edge i - 1); the last bucket counts the rest.
+constexpr int kHistBuckets = 12;
+constexpr int64_t kTxHistEdgesUs[kHistBuckets - 1] = {50, 100, 150, 200, 250, 300, 400, 500, 750, 1000, 2000};
+constexpr int64_t kAppSlackEdgesUs[kHistBuckets - 1] = {0, 100, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000};
+constexpr int64_t kNoSlack = INT64_MAX;
+inline int hist_bucket(const int64_t (&edges)[kHistBuckets - 1], int64_t v) {
+  for (int i = 0; i < kHistBuckets - 1; ++i)
+    if (v < edges[i]) return i;
+  return kHistBuckets - 1;
+}
+
 struct EngineCounters {
   uint32_t state = 0;  // DaemonState
   std::string grandmaster;
@@ -65,6 +78,19 @@ struct EngineCounters {
   // (cumulative).
   uint64_t tx_max_send_ns = 0, tx_slow_sends = 0;
   uint64_t tx_max_oversleep_ns = 0, tx_late_sleeps = 0;
+  // Fine histograms of the sending thread (cumulative; edges kTxHistEdgesUs):
+  // worst lag of each wakeup with packets going out, sleep overshoots,
+  // send() calls.
+  uint64_t tx_lag_hist[kHistBuckets] = {};
+  uint64_t tx_oversleep_hist[kHistBuckets] = {};
+  uint64_t tx_send_hist[kHistBuckets] = {};
+  // How far ahead of the mixing tick's deadline the apps had written their
+  // playback audio, once per tick and app that writes (cumulative; edges
+  // kAppSlackEdgesUs, bucket 0 = missed the tick). The low end is the part
+  // of the output margin that went unused: what it can be lowered by.
+  uint64_t app_slack_hist[kHistBuckets] = {};
+  // Smallest such slack since the last sample (us); kNoSlack = none seen.
+  int64_t app_min_slack_us = kNoSlack;
   struct App {
     uint32_t slot = 0, pid = 0;
     std::string name;
@@ -189,6 +215,8 @@ class Engine {
   std::atomic<int64_t> max_offset_ns_{0};
   std::array<std::atomic<uint64_t>, kMaxTxClients> underrun_ticks_{};
   std::array<uint32_t, kMaxTxClients> underrun_pid_{};  // tick thread only
+  std::array<std::atomic<uint64_t>, kHistBuckets> app_slack_hist_{};
+  std::atomic<int64_t> app_min_slack_us_{kNoSlack};
 };
 
 }  // namespace virgil

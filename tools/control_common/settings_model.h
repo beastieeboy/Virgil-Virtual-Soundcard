@@ -62,7 +62,7 @@ std::vector<std::string> packet_labels(const SettingsForm& f);
 int packet_index(const SettingsForm& f);
 unsigned packet_of_index(const SettingsForm& f, int index);
 // macOS output margin ([device] output_margin_us) choices, in us.
-constexpr int kOutMarginCount = 5;
+constexpr int kOutMarginCount = 7;
 extern const unsigned kOutMargins[kOutMarginCount];
 extern const char* const kOutMarginLabels[kOutMarginCount];
 std::vector<std::string> out_margin_labels(const SettingsForm& f);

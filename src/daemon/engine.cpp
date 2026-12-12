@@ -577,6 +577,15 @@ void Engine::tick_loop() {
         if (active) {
           const uint64_t w = s.written_until.load(std::memory_order_acquire);
           if (w != 0 && w < start + P) underrun_ticks_[i].fetch_add(1, std::memory_order_relaxed);
+          if (w != 0) {
+            // Slack: how far past this tick's last frame the app had written.
+            const int64_t slack_us = (int64_t(w) - int64_t(start + P)) * 1000000 / int64_t(rate);
+            app_slack_hist_[hist_bucket(kAppSlackEdgesUs, slack_us)].fetch_add(1, std::memory_order_relaxed);
+            int64_t m = app_min_slack_us_.load(std::memory_order_relaxed);
+            while (slack_us < m &&
+                   !app_min_slack_us_.compare_exchange_weak(m, slack_us, std::memory_order_relaxed)) {
+            }
+          }
           // [start, start + P) is contiguous in the ring but for one wrap.
           const uint64_t a = start & mask;
           const uint32_t n1 = uint32_t(std::min<uint64_t>(P, ring - a));
@@ -847,7 +856,15 @@ EngineCounters Engine::counters() {
     c.tx_slow_sends = ts.slow_sends;
     c.tx_max_oversleep_ns = ts.max_oversleep_ns;
     c.tx_late_sleeps = ts.late_sleeps;
+    static_assert(VG_TX_HIST_BUCKETS == kHistBuckets, "histogram sizes");
+    for (int b = 0; b < kHistBuckets; ++b) {
+      c.tx_lag_hist[b] = ts.lag_hist[b];
+      c.tx_oversleep_hist[b] = ts.oversleep_hist[b];
+      c.tx_send_hist[b] = ts.send_hist[b];
+    }
   }
+  for (int b = 0; b < kHistBuckets; ++b) c.app_slack_hist[b] = app_slack_hist_[b].load(std::memory_order_relaxed);
+  c.app_min_slack_us = app_min_slack_us_.exchange(kNoSlack, std::memory_order_relaxed);
   for (uint32_t i = 0; i < kMaxTxClients; ++i) {
     const ClientSlot& s = hdr_->clients[i];
     const uint32_t pid = s.pid.load(std::memory_order_acquire);

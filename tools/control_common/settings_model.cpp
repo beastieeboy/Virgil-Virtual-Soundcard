@@ -19,9 +19,10 @@ const char* const kTickLabels[kTickCount] = {"1 ms (default)", "0.5 ms (lower la
 const unsigned kPackets[kPacketCount] = {0, 16, 8};
 const char* const kPacketLabels[kPacketCount] = {"Standard (up to 32 frames)", "Short, 16 frames (low latency)",
                                                  "Very short, 8 frames (lowest latency)"};
-const unsigned kOutMargins[kOutMarginCount] = {10000, 5000, 3000, 2000, 1000};
+const unsigned kOutMargins[kOutMarginCount] = {10000, 5000, 3000, 2000, 1000, 750, 500};
 const char* const kOutMarginLabels[kOutMarginCount] = {
-    "10 ms (default, safe for music players)", "5 ms", "3 ms", "2 ms (pro audio apps)", "1 ms (pro audio apps, small buffers)"};
+    "10 ms (default, safe for music players)", "5 ms", "3 ms", "2 ms (pro audio apps)", "1 ms (pro audio apps, small buffers)",
+    "0.75 ms (see the margin suggestion in Diagnostics)", "0.5 ms (see the margin suggestion in Diagnostics)"};
 
 namespace {
 

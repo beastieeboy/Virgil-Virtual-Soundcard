@@ -443,6 +443,7 @@ impl<P: ProxyToSamplesBuffer> FlowsTransmitterInternal<P> {
               warn!("blocked for {diff} samples, yielding to avoid CPU lockup");
               super::tx_stats::wakeup_lag(wakeup_lag as u64, sample_rate);
               if measured {
+                super::tx_stats::running_wakeup_lag(wakeup_lag.max(0) as u64, sample_rate);
                 super::tx_stats::running_wakeup();
               }
               std::thread::yield_now();
@@ -463,6 +464,7 @@ impl<P: ProxyToSamplesBuffer> FlowsTransmitterInternal<P> {
     }
     super::tx_stats::wakeup_lag(wakeup_lag as u64, sample_rate);
     if measured {
+      super::tx_stats::running_wakeup_lag(wakeup_lag.max(0) as u64, sample_rate);
       super::tx_stats::running_wakeup();
     }
     self.prev_round_max_send_ns = round_max_send_ns;

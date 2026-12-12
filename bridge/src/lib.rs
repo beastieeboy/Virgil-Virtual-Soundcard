@@ -422,6 +422,9 @@ pub unsafe extern "C" fn vg_dante_rx_stats(out: *mut VgDanteRxStats) {
 
 // ---- transmit statistics ---------------------------------------------------------
 
+// The C header sizes the histograms as VG_TX_HIST_BUCKETS (12).
+const _: () = assert!(tx_stats::HIST_BUCKETS == 12);
+
 #[repr(C)]
 pub struct VgDanteTxStats {
     late_wakeups: u64,
@@ -439,6 +442,9 @@ pub struct VgDanteTxStats {
     slow_sends: u64,
     max_oversleep_ns: u64,
     late_sleeps: u64,
+    lag_hist: [u64; tx_stats::HIST_BUCKETS],
+    oversleep_hist: [u64; tx_stats::HIST_BUCKETS],
+    send_hist: [u64; tx_stats::HIST_BUCKETS],
 }
 
 /// # Safety
@@ -463,6 +469,9 @@ pub unsafe extern "C" fn vg_dante_tx_stats(out: *mut VgDanteTxStats) {
             slow_sends: s.slow_sends,
             max_oversleep_ns: s.max_oversleep_ns,
             late_sleeps: s.late_sleeps,
+            lag_hist: s.lag_hist,
+            oversleep_hist: s.oversleep_hist,
+            send_hist: s.send_hist,
         };
     }
 }

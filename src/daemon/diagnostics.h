@@ -152,6 +152,16 @@ class Diagnostics {
   // does changing the transmit latency (the lag does not depend on it).
   TxLatencyObservation tx_obs_;
   uint32_t tx_tick_us_ = 1000;  // tick of the engine running now
+  // Audio Kolektyw: fine timing histograms (since reset; the app slack also
+  // since the last change of the output margin, which it depends on).
+  uint64_t tx_lag_hist_[kHistBuckets] = {}, tx_oversleep_hist_[kHistBuckets] = {}, tx_send_hist_[kHistBuckets] = {};
+  uint64_t app_slack_hist_[kHistBuckets] = {};
+  int64_t app_min_slack_us_ = kNoSlack;
+  uint32_t output_margin_us_ = 0;  // as the Core Audio driver applies it (never under its floor)
+  uint32_t output_floor_us_ = 0;   // the driver's floor: playback margin + one tick
+  uint32_t tick_us_now_ = 1000;
+  void reset_timing_locked();
+  void timing_report_locked(std::string* r) const;
   std::deque<Event> events_;
   std::deque<Minute> minutes_;
   std::map<Kind, uint64_t> totals_;  // dropout events by kind

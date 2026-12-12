@@ -1211,6 +1211,38 @@ TEST(diagnostics_near_late_packets_and_lost_late_audio) {
         std::string::npos);
 }
 
+TEST(diagnostics_timing_histograms_and_margin_suggestion) {
+  Config cfg;
+  std::string err;
+  cfg.tick_us = 125;
+  cfg.output_margin_us = 1000;
+  CHECK(validate_config(&cfg, &err));
+  Diagnostics d;
+  int64_t t = 1700000000000LL;
+  d.engine_started(cfg, t);
+  EngineCounters c;
+  c.state = kStatePtpLocked;
+  c.grandmaster = "00:1d:c1:aa:bb:cc";
+  for (int i = 0; i < 5; ++i) d.sample(c, cfg, t += 1000);
+  CHECK(d.report(t).find("no app has played through Audio Kolektyw yet") != std::string::npos);
+  // Apps always wrote at least 0.6 ms ahead: the margin can lose ~0.45 ms.
+  c.app_slack_hist[hist_bucket(kAppSlackEdgesUs, 600)] += 300000;
+  c.app_slack_hist[hist_bucket(kAppSlackEdgesUs, 1200)] += 200000;
+  c.app_min_slack_us = 610;
+  c.tx_lag_hist[hist_bucket(kTxHistEdgesUs, 30)] += 99990;
+  c.tx_lag_hist[hist_bucket(kTxHistEdgesUs, 260)] += 10;
+  d.sample(c, cfg, t += 1000);
+  const std::string r = d.report(t);
+  CHECK(r.find("closest 0.610 ms") != std::string::npos);
+  CHECK(r.find("output margin could go to 0.55 ms (output_margin_us = 550 in [device])") != std::string::npos);
+  CHECK(r.find("99.9% under 50 us, 99.99% under 50 us") != std::string::npos);
+  CHECK(d.json(t).find("\"output_margin_suggested_us\":550") != std::string::npos);
+  // A missed tick: no suggestion.
+  c.app_slack_hist[0] += 1;
+  d.sample(c, cfg, t += 1000);
+  CHECK(d.report(t).find("apps missed the tick 1 times") != std::string::npos);
+}
+
 TEST(diagnostics_engine_stall_is_one_episode_and_not_the_apps_fault) {
   Config cfg;
   std::string err;

@@ -55,6 +55,59 @@ std::string duration_text(double s) {
   return fmt("%.1f h", s / 3600);
 }
 
+// Audio Kolektyw: timing histograms.
+uint64_t hist_total(const uint64_t (&h)[kHistBuckets]) {
+  uint64_t t = 0;
+  for (uint64_t n : h) t += n;
+  return t;
+}
+// "<50 us 123, 50-100 us 4, ..., >=2000 us 0" (empty buckets at the top left out).
+std::string hist_text(const uint64_t (&h)[kHistBuckets], const int64_t (&e)[kHistBuckets - 1], bool first_is_late) {
+  int last = kHistBuckets - 1;
+  while (last > 0 && !h[last]) --last;
+  std::string r;
+  for (int b = 0; b <= last; ++b) {
+    if (!r.empty()) r += ", ";
+    if (b == 0)
+      r += first_is_late ? fmt("late %" PRIu64, h[0]) : fmt("<%lld us %" PRIu64, (long long)e[0], h[0]);
+    else if (b == kHistBuckets - 1)
+      r += fmt(">=%lld us %" PRIu64, (long long)e[b - 1], h[b]);
+    else
+      r += fmt("%lld-%lld us %" PRIu64, (long long)e[b - 1], (long long)e[b], h[b]);
+  }
+  return r;
+}
+// Upper edge of the bucket holding quantile q (from the bottom), in us; -1
+// when it is the open top bucket, 0 with no data.
+int64_t hist_upper_quantile(const uint64_t (&h)[kHistBuckets], const int64_t (&e)[kHistBuckets - 1], double q) {
+  const uint64_t t = hist_total(h);
+  if (!t) return 0;
+  const double need = q * double(t);
+  uint64_t c = 0;
+  for (int b = 0; b < kHistBuckets; ++b) {
+    c += h[b];
+    if (double(c) >= need) return b < kHistBuckets - 1 ? e[b] : -1;
+  }
+  return -1;
+}
+std::string quantile_text(int64_t us, const int64_t (&e)[kHistBuckets - 1]) {
+  return us < 0 ? fmt("over %lld us", (long long)e[kHistBuckets - 2]) : fmt("under %lld us", (long long)us);
+}
+// Ticks of app slack needed before a margin suggestion (~1 min at 0.125 ms).
+constexpr uint64_t kSlackTicksNeeded = 400000;
+
+// Output margin suggestion from the app slack: the smallest slack is the part
+// of the margin no app ever used; keep 0.15 ms of it and never go under the
+// driver's floor. 0 = not enough data or no room.
+uint32_t margin_suggestion_us(uint64_t ticks, uint64_t late, int64_t min_slack_us, uint32_t margin_us,
+                                     uint32_t floor_us) {
+  if (ticks < kSlackTicksNeeded || late || min_slack_us == kNoSlack) return 0;
+  int64_t want = int64_t(margin_us) - min_slack_us + 150;
+  want = ((std::max<int64_t>(want, floor_us) + 49) / 50) * 50;
+  return want < int64_t(margin_us) ? uint32_t(want) : 0;
+}
+
+
 }  // namespace
 
 const char* tx_suggestion_state_name(TxLatencySuggestion::State s) {
@@ -262,7 +315,14 @@ void Diagnostics::reset(int64_t now) {
   worst_send_call_ms_ = worst_oversleep_ms_ = 0;
   slow_sends_ = late_sleeps_ = 0;
   reset_tx_observation_locked(tx_tick_us_);
+  reset_timing_locked();
   since_ms_ = now;
+}
+
+void Diagnostics::reset_timing_locked() {
+  for (int b = 0; b < kHistBuckets; ++b) tx_lag_hist_[b] = tx_oversleep_hist_[b] = tx_send_hist_[b] = 0;
+  for (auto& n : app_slack_hist_) n = 0;
+  app_min_slack_us_ = kNoSlack;
 }
 
 void Diagnostics::reset_tx_observation_locked(uint32_t tick_us) {
@@ -297,6 +357,17 @@ void Diagnostics::engine_started(const Config& cfg, int64_t now) {
   // The send delay depends on the tick: what was observed at another tick
   // does not carry over. A new transmit latency keeps it.
   tx_tick_us_ = cfg.tick_us;
+  {
+    const uint32_t floor_us = cfg.frames_to_us(cfg.tx_lead_frames() + cfg.period_frames());
+    const uint32_t margin_us = std::max(cfg.output_margin_us ? cfg.output_margin_us : 10000u, floor_us);
+    if (margin_us != output_margin_us_ || cfg.tick_us != tick_us_now_) {
+      for (auto& n : app_slack_hist_) n = 0;
+      app_min_slack_us_ = kNoSlack;
+    }
+    output_margin_us_ = margin_us;
+    output_floor_us_ = floor_us;
+    tick_us_now_ = cfg.tick_us;
+  }
   tx_send_delay_us_ = cfg.tx_packet_frames ? cfg.tx_send_delay_us() : 0;
   tx_min_us_ = cfg.tx_packet_frames || cfg.tx_wake_margin_us ? cfg.min_tx_latency_us() : 0;
   tx_fine_ = cfg.tx_packet_frames != 0;
@@ -395,6 +466,16 @@ void Diagnostics::sample(const EngineCounters& c, const Config& cfg, int64_t now
     worst_oversleep_ms_ = std::max(worst_oversleep_ms_, c.tx_max_oversleep_ns / 1e6);
     slow_sends_ += delta(c.tx_slow_sends, prev_.tx_slow_sends);
     late_sleeps_ += delta(c.tx_late_sleeps, prev_.tx_late_sleeps);
+    for (int b = 0; b < kHistBuckets; ++b) {
+      tx_lag_hist_[b] += delta(c.tx_lag_hist[b], prev_.tx_lag_hist[b]);
+      tx_oversleep_hist_[b] += delta(c.tx_oversleep_hist[b], prev_.tx_oversleep_hist[b]);
+      tx_send_hist_[b] += delta(c.tx_send_hist[b], prev_.tx_send_hist[b]);
+    }
+    // App slack: not during the grace period after a start (apps settle).
+    if (!grace) {
+      for (int b = 0; b < kHistBuckets; ++b) app_slack_hist_[b] += delta(c.app_slack_hist[b], prev_.app_slack_hist[b]);
+      app_min_slack_us_ = std::min(app_min_slack_us_, c.app_min_slack_us);
+    }
     const uint64_t rs = delta(c.resyncs, prev_.resyncs);
     if (rs) add_locked(Kind::ClockJump, std::string(), rs, 0, now, std::string());
     // Transmit latency suggestion: seconds in which packets went out. A
@@ -622,6 +703,31 @@ std::string Diagnostics::json(int64_t now) const {
     j.kv("confidence", t.confidence).kv("text", t.text);
     j.end_obj();
   }
+  {
+    j.key("timing").begin_obj();
+    const auto arr = [&j](const char* k, const uint64_t (&h)[kHistBuckets]) {
+      j.key(k).begin_arr();
+      for (uint64_t n : h) j.v((unsigned long long)n);
+      j.end_arr();
+    };
+    const auto edges = [&j](const char* k, const int64_t (&e)[kHistBuckets - 1]) {
+      j.key(k).begin_arr();
+      for (int64_t x : e) j.v(double(x));
+      j.end_arr();
+    };
+    edges("send_edges_us", kTxHistEdgesUs);
+    arr("send_wakeup_lag", tx_lag_hist_);
+    arr("send_sleep_overshoot", tx_oversleep_hist_);
+    arr("send_call", tx_send_hist_);
+    edges("app_slack_edges_us", kAppSlackEdgesUs);
+    arr("app_slack", app_slack_hist_);
+    j.kv("app_min_slack_ms", app_min_slack_us_ == kNoSlack ? -1.0 : app_min_slack_us_ / 1000.0);
+    j.kv("output_margin_us", output_margin_us_).kv("output_floor_us", output_floor_us_);
+    j.kv("output_margin_suggested_us",
+         margin_suggestion_us(hist_total(app_slack_hist_), app_slack_hist_[0], app_min_slack_us_, output_margin_us_,
+                              output_floor_us_));
+    j.end_obj();
+  }
   j.key("hints").begin_arr();
   for (const auto& s : hints_locked(now)) j.v(s);
   j.end_arr();
@@ -645,6 +751,38 @@ std::string Diagnostics::json(int64_t now) const {
   j.end_arr();
   j.end_obj();
   return j.take();
+}
+
+void Diagnostics::timing_report_locked(std::string* r) const {
+  const uint64_t lag_n = hist_total(tx_lag_hist_);
+  if (lag_n) {
+    *r += fmt("  sending thread wakeup lag (%" PRIu64 " wakeups): 99.9%% %s, 99.99%% %s, worst %.3f ms\n", lag_n,
+              quantile_text(hist_upper_quantile(tx_lag_hist_, kTxHistEdgesUs, 0.999), kTxHistEdgesUs).c_str(),
+              quantile_text(hist_upper_quantile(tx_lag_hist_, kTxHistEdgesUs, 0.9999), kTxHistEdgesUs).c_str(),
+              worst_wakeup_lag_ms_);
+    *r += "    " + hist_text(tx_lag_hist_, kTxHistEdgesUs, false) + "\n";
+  }
+  if (hist_total(tx_oversleep_hist_)) *r += "  sleep overshoot: " + hist_text(tx_oversleep_hist_, kTxHistEdgesUs, false) + "\n";
+  if (hist_total(tx_send_hist_)) *r += "  send() time: " + hist_text(tx_send_hist_, kTxHistEdgesUs, false) + "\n";
+  const uint64_t ticks = hist_total(app_slack_hist_);
+  *r += fmt("  output margin %.2f ms (floor %.3f ms)", output_margin_us_ / 1000.0, output_floor_us_ / 1000.0);
+  if (!ticks) {
+    *r += ": no app has played through Audio Kolektyw yet\n";
+    return;
+  }
+  *r += fmt(", apps wrote ahead of the tick (%" PRIu64 " ticks): ", ticks);
+  if (app_min_slack_us_ != kNoSlack) *r += fmt("closest %.3f ms; ", app_min_slack_us_ / 1000.0);
+  *r += hist_text(app_slack_hist_, kAppSlackEdgesUs, true) + "\n";
+  const uint32_t sug = margin_suggestion_us(ticks, app_slack_hist_[0], app_min_slack_us_, output_margin_us_, output_floor_us_);
+  if (app_slack_hist_[0])
+    *r += fmt("    -> apps missed the tick %" PRIu64 " times: the output margin is too small\n", app_slack_hist_[0]);
+  else if (ticks < kSlackTicksNeeded)
+    *r += "    -> keep an app playing for a minute or two (with the load you use live) for a margin suggestion\n";
+  else if (sug)
+    *r += fmt("    -> output margin could go to %.2f ms (output_margin_us = %u in [device]): %.2f ms less round trip\n",
+              sug / 1000.0, sug, (output_margin_us_ - sug) / 1000.0);
+  else
+    *r += "    -> no room to lower the output margin\n";
 }
 
 std::string Diagnostics::report(int64_t now) const {
@@ -676,6 +814,7 @@ std::string Diagnostics::report(int64_t now) const {
     r += fmt("  sending thread held: longest send() %.2f ms (%" PRIu64 " over 1 ms, network stack), longest sleep "
              "overshoot %.2f ms (%" PRIu64 " over 1 ms, scheduler)\n",
              worst_send_call_ms_, slow_sends_, worst_oversleep_ms_, late_sleeps_);
+  timing_report_locked(&r);
   {
     const TxLatencySuggestion t = tx_suggestion_locked();
     r += fmt("  transmit latency suggestion (tick %u us, %.0f s of sending, worst wakeup lag %.2f ms, %" PRIu64
