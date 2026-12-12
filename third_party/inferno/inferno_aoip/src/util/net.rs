@@ -226,6 +226,79 @@ pub fn tune_flow_socket<S: std::os::fd::AsRawFd>(socket: &S, rcvbuf_bytes: Optio
     if !sockopt::set_rcvbuf(socket.as_raw_fd(), bytes) {
       log::debug!("could not set SO_RCVBUF to {bytes} on a flow socket");
     }
+    // Audio Kolektyw patch: receive sockets get the kernel's arrival time of
+    // each packet (SO_TIMESTAMP), to tell how long packets wait in the
+    // kernel before the receiving thread reads them (rx_stats).
+    let one: libc::c_int = 1;
+    // SAFETY: valid fd, option value is a c_int of the given size.
+    let r = unsafe {
+      libc::setsockopt(
+        socket.as_raw_fd(),
+        libc::SOL_SOCKET,
+        libc::SO_TIMESTAMP,
+        &one as *const libc::c_int as *const libc::c_void,
+        std::mem::size_of::<libc::c_int>() as libc::socklen_t,
+      )
+    };
+    if r != 0 {
+      log::debug!("could not set SO_TIMESTAMP on a flow socket");
+    }
+  }
+}
+
+/// Audio Kolektyw patch: recv_from that also returns the kernel's arrival
+/// time of the packet (CLOCK_REALTIME, ns since the epoch) when the socket
+/// has SO_TIMESTAMP on.
+#[cfg(unix)]
+pub fn recv_from_timestamped<S: std::os::fd::AsRawFd>(
+  socket: &S,
+  buf: &mut [u8],
+) -> std::io::Result<(usize, std::net::SocketAddr, Option<u64>)> {
+  use std::mem::{size_of, zeroed};
+  // SAFETY: plain C structs, zero is a valid value for all of them; the
+  // pointers given to recvmsg point at live locals of the stated sizes.
+  unsafe {
+    let mut addr: libc::sockaddr_storage = zeroed();
+    let mut iov = libc::iovec { iov_base: buf.as_mut_ptr() as *mut libc::c_void, iov_len: buf.len() };
+    let mut cmsg_buf = [0u64; 16];
+    let mut msg: libc::msghdr = zeroed();
+    msg.msg_name = &mut addr as *mut _ as *mut libc::c_void;
+    msg.msg_namelen = size_of::<libc::sockaddr_storage>() as libc::socklen_t;
+    msg.msg_iov = &mut iov;
+    msg.msg_iovlen = 1;
+    msg.msg_control = cmsg_buf.as_mut_ptr() as *mut libc::c_void;
+    msg.msg_controllen = (cmsg_buf.len() * 8) as _;
+    let n = libc::recvmsg(socket.as_raw_fd(), &mut msg, 0);
+    if n < 0 {
+      return Err(std::io::Error::last_os_error());
+    }
+    let mut ts = None;
+    let mut cmsg = libc::CMSG_FIRSTHDR(&msg);
+    while !cmsg.is_null() {
+      if (*cmsg).cmsg_level == libc::SOL_SOCKET && (*cmsg).cmsg_type == libc::SCM_TIMESTAMP {
+        let tv: libc::timeval = std::ptr::read_unaligned(libc::CMSG_DATA(cmsg) as *const libc::timeval);
+        ts = Some(tv.tv_sec as u64 * 1_000_000_000 + tv.tv_usec as u64 * 1000);
+      }
+      cmsg = libc::CMSG_NXTHDR(&msg, cmsg);
+    }
+    let src = match addr.ss_family as libc::c_int {
+      libc::AF_INET => {
+        let a = &*(&addr as *const _ as *const libc::sockaddr_in);
+        std::net::SocketAddr::new(
+          std::net::IpAddr::V4(std::net::Ipv4Addr::from(u32::from_be(a.sin_addr.s_addr))),
+          u16::from_be(a.sin_port),
+        )
+      }
+      libc::AF_INET6 => {
+        let a = &*(&addr as *const _ as *const libc::sockaddr_in6);
+        std::net::SocketAddr::new(
+          std::net::IpAddr::V6(std::net::Ipv6Addr::from(a.sin6_addr.s6_addr)),
+          u16::from_be(a.sin6_port),
+        )
+      }
+      _ => return Err(std::io::Error::new(std::io::ErrorKind::Other, "unknown address family")),
+    };
+    Ok((n as usize, src, ts))
   }
 }
 

@@ -30,6 +30,7 @@ namespace virgil {
 // edge i - 1); the last bucket counts the rest.
 constexpr int kHistBuckets = 12;
 constexpr int64_t kTxHistEdgesUs[kHistBuckets - 1] = {50, 100, 150, 200, 250, 300, 400, 500, 750, 1000, 2000};
+constexpr int64_t kRxHistEdgesUs[kHistBuckets - 1] = {100, 200, 300, 500, 750, 1000, 1500, 2000, 2500, 3000, 4000};
 constexpr int64_t kAppSlackEdgesUs[kHistBuckets - 1] = {0, 100, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000};
 constexpr int64_t kNoSlack = INT64_MAX;
 inline int hist_bucket(const int64_t (&edges)[kHistBuckets - 1], int64_t v) {
@@ -61,6 +62,11 @@ struct EngineCounters {
   // engine's second copy usually still saves them: rx_lost_late_samples
   // counts what was actually lost.
   uint64_t rx_max_age_samples = 0;  // since the last sample
+  // Where received packets' age comes from (cumulative; edges kRxHistEdgesUs):
+  // wait in the kernel before the read, and age when the kernel got them.
+  uint64_t rx_queue_hist[kHistBuckets] = {};
+  uint64_t rx_arrival_hist[kHistBuckets] = {};
+  uint64_t rx_max_queue_ns = 0, rx_max_arrival_ns = 0;  // since the last sample
   // Dante sending thread woke up after the transmit latency (audio to the
   // network dropped); since the process started.
   uint64_t tx_late_wakeups = 0, tx_dropped_samples = 0, tx_clock_jumps = 0;

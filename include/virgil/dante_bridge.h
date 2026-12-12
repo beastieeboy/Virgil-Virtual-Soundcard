@@ -41,6 +41,11 @@ typedef struct VgDanteConfig {
   uint16_t tx_max_fpp;
 } VgDanteConfig;
 
+// Bucket edges of the receive histograms, in microseconds (must match
+// rx_stats::HIST_EDGES_US in Inferno).
+#define VG_RX_HIST_BUCKETS 12
+#define VG_RX_HIST_EDGES_US {100, 200, 300, 500, 750, 1000, 1500, 2000, 2500, 3000, 4000}
+
 typedef struct VgDanteRxStats {
   uint64_t packets;          // audio packets received
   uint64_t late_packets;     // arrived after their receive latency (too late to play)
@@ -50,6 +55,15 @@ typedef struct VgDanteRxStats {
   uint64_t recv_errors;      // flow socket receive errors and too-short packets
   uint64_t early_packets;    // stamped ahead of our clock (sender not on the same clock)
   uint64_t max_lead_samples; // furthest ahead since the last call
+  // Where a packet's age comes from (cumulative histograms, edges
+  // VG_RX_HIST_EDGES_US; kernel arrival stamps, so empty where the OS has
+  // none): wait in the kernel before the receiving thread read it, and the
+  // packet's age when the kernel received it. Longest of each since the
+  // last call, ns.
+  uint64_t queue_hist[VG_RX_HIST_BUCKETS];
+  uint64_t arrival_hist[VG_RX_HIST_BUCKETS];
+  uint64_t max_queue_ns;
+  uint64_t max_arrival_ns;
 } VgDanteRxStats;
 
 // Bucket edges of the transmit histograms, in microseconds (must match

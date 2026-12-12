@@ -323,6 +323,8 @@ void Diagnostics::reset_timing_locked() {
   for (int b = 0; b < kHistBuckets; ++b) tx_lag_hist_[b] = tx_oversleep_hist_[b] = tx_send_hist_[b] = 0;
   for (auto& n : app_slack_hist_) n = 0;
   app_min_slack_us_ = kNoSlack;
+  for (int b = 0; b < kHistBuckets; ++b) rx_queue_hist_[b] = rx_arrival_hist_[b] = 0;
+  worst_rx_queue_ms_ = worst_rx_arrival_ms_ = 0;
 }
 
 void Diagnostics::reset_tx_observation_locked(uint32_t tick_us) {
@@ -470,7 +472,11 @@ void Diagnostics::sample(const EngineCounters& c, const Config& cfg, int64_t now
       tx_lag_hist_[b] += delta(c.tx_lag_hist[b], prev_.tx_lag_hist[b]);
       tx_oversleep_hist_[b] += delta(c.tx_oversleep_hist[b], prev_.tx_oversleep_hist[b]);
       tx_send_hist_[b] += delta(c.tx_send_hist[b], prev_.tx_send_hist[b]);
+      rx_queue_hist_[b] += delta(c.rx_queue_hist[b], prev_.rx_queue_hist[b]);
+      rx_arrival_hist_[b] += delta(c.rx_arrival_hist[b], prev_.rx_arrival_hist[b]);
     }
+    worst_rx_queue_ms_ = std::max(worst_rx_queue_ms_, c.rx_max_queue_ns / 1e6);
+    worst_rx_arrival_ms_ = std::max(worst_rx_arrival_ms_, c.rx_max_arrival_ns / 1e6);
     // App slack: not during the grace period after a start (apps settle).
     if (!grace) {
       for (int b = 0; b < kHistBuckets; ++b) app_slack_hist_[b] += delta(c.app_slack_hist[b], prev_.app_slack_hist[b]);
@@ -719,6 +725,10 @@ std::string Diagnostics::json(int64_t now) const {
     arr("send_wakeup_lag", tx_lag_hist_);
     arr("send_sleep_overshoot", tx_oversleep_hist_);
     arr("send_call", tx_send_hist_);
+    edges("receive_edges_us", kRxHistEdgesUs);
+    arr("receive_kernel_wait", rx_queue_hist_);
+    arr("receive_age_on_arrival", rx_arrival_hist_);
+    j.kv("receive_worst_kernel_wait_ms", worst_rx_queue_ms_).kv("receive_worst_age_on_arrival_ms", worst_rx_arrival_ms_);
     edges("app_slack_edges_us", kAppSlackEdgesUs);
     arr("app_slack", app_slack_hist_);
     j.kv("app_min_slack_ms", app_min_slack_us_ == kNoSlack ? -1.0 : app_min_slack_us_ / 1000.0);
@@ -761,6 +771,21 @@ void Diagnostics::timing_report_locked(std::string* r) const {
               quantile_text(hist_upper_quantile(tx_lag_hist_, kTxHistEdgesUs, 0.9999), kTxHistEdgesUs).c_str(),
               worst_wakeup_lag_ms_);
     *r += "    " + hist_text(tx_lag_hist_, kTxHistEdgesUs, false) + "\n";
+  }
+  const uint64_t rx_n = hist_total(rx_queue_hist_);
+  if (rx_n) {
+    // Where a received packet's age comes from: the sender and network up to
+    // the kernel's arrival stamp, then the wait until our thread read it.
+    *r += fmt("  received packets (%" PRIu64 "): age on arrival in the kernel 99.9%% %s, 99.99%% %s, worst %.3f ms\n", rx_n,
+              quantile_text(hist_upper_quantile(rx_arrival_hist_, kRxHistEdgesUs, 0.999), kRxHistEdgesUs).c_str(),
+              quantile_text(hist_upper_quantile(rx_arrival_hist_, kRxHistEdgesUs, 0.9999), kRxHistEdgesUs).c_str(),
+              worst_rx_arrival_ms_);
+    *r += "    " + hist_text(rx_arrival_hist_, kRxHistEdgesUs, false) + "\n";
+    *r += fmt("  waited in the kernel before the receiving thread read them: 99.9%% %s, 99.99%% %s, worst %.3f ms\n",
+              quantile_text(hist_upper_quantile(rx_queue_hist_, kRxHistEdgesUs, 0.999), kRxHistEdgesUs).c_str(),
+              quantile_text(hist_upper_quantile(rx_queue_hist_, kRxHistEdgesUs, 0.9999), kRxHistEdgesUs).c_str(),
+              worst_rx_queue_ms_);
+    *r += "    " + hist_text(rx_queue_hist_, kRxHistEdgesUs, false) + "\n";
   }
   if (hist_total(tx_oversleep_hist_)) *r += "  sleep overshoot: " + hist_text(tx_oversleep_hist_, kTxHistEdgesUs, false) + "\n";
   if (hist_total(tx_send_hist_)) *r += "  send() time: " + hist_text(tx_send_hist_, kTxHistEdgesUs, false) + "\n";

@@ -157,6 +157,9 @@ class Diagnostics {
   uint64_t tx_lag_hist_[kHistBuckets] = {}, tx_oversleep_hist_[kHistBuckets] = {}, tx_send_hist_[kHistBuckets] = {};
   uint64_t app_slack_hist_[kHistBuckets] = {};
   int64_t app_min_slack_us_ = kNoSlack;
+  // Receive side: wait in the kernel and age on arrival (since reset).
+  uint64_t rx_queue_hist_[kHistBuckets] = {}, rx_arrival_hist_[kHistBuckets] = {};
+  double worst_rx_queue_ms_ = 0, worst_rx_arrival_ms_ = 0;
   uint32_t output_margin_us_ = 0;  // as the Core Audio driver applies it (never under its floor)
   uint32_t output_floor_us_ = 0;   // the driver's floor: playback margin + one tick
   uint32_t tick_us_now_ = 1000;

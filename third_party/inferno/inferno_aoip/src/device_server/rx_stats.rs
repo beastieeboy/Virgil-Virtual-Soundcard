@@ -15,6 +15,41 @@ static EARLY_PACKETS: AtomicU64 = AtomicU64::new(0);
 static MAX_LEAD_SAMPLES: AtomicU64 = AtomicU64::new(0);
 static LEAD_WARNED_AT: AtomicU64 = AtomicU64::new(0);
 
+/// Audio Kolektyw patch: histograms (cumulative since start) of where a
+/// received packet's age comes from. Bucket i counts values below
+/// HIST_EDGES_US[i], the last bucket the rest.
+pub const HIST_EDGES_US: [u64; 11] = [100, 200, 300, 500, 750, 1000, 1500, 2000, 2500, 3000, 4000];
+pub const HIST_BUCKETS: usize = HIST_EDGES_US.len() + 1;
+#[allow(clippy::declare_interior_mutable_const)]
+const ZERO: AtomicU64 = AtomicU64::new(0);
+/// Time from the kernel's arrival stamp to the receiving thread's read.
+static QUEUE_HIST: [AtomicU64; HIST_BUCKETS] = [ZERO; HIST_BUCKETS];
+/// Packet age (media clock) at the kernel's arrival stamp.
+static ARRIVAL_HIST: [AtomicU64; HIST_BUCKETS] = [ZERO; HIST_BUCKETS];
+static MAX_QUEUE_NS: AtomicU64 = AtomicU64::new(0);
+static MAX_ARRIVAL_NS: AtomicU64 = AtomicU64::new(0);
+
+fn bucket_of_us(us: u64) -> usize {
+  HIST_EDGES_US.iter().position(|&e| us < e).unwrap_or(HIST_EDGES_US.len())
+}
+
+/// One packet: `queue_ns` waited in the kernel before it was read, and it was
+/// `arrival_age_ns` old (by its timestamp) when the kernel received it.
+pub(crate) fn timing(queue_ns: u64, arrival_age_ns: u64) {
+  // A wait over a second means the realtime clock was stepped: ignore.
+  if queue_ns > 1_000_000_000 {
+    return;
+  }
+  QUEUE_HIST[bucket_of_us(queue_ns / 1000)].fetch_add(1, Ordering::Relaxed);
+  ARRIVAL_HIST[bucket_of_us(arrival_age_ns / 1000)].fetch_add(1, Ordering::Relaxed);
+  MAX_QUEUE_NS.fetch_max(queue_ns, Ordering::Relaxed);
+  MAX_ARRIVAL_NS.fetch_max(arrival_age_ns, Ordering::Relaxed);
+}
+
+fn hist(h: &[AtomicU64; HIST_BUCKETS]) -> [u64; HIST_BUCKETS] {
+  std::array::from_fn(|i| h[i].load(Ordering::Relaxed))
+}
+
 #[derive(Clone, Copy, Debug, Default)]
 pub struct RxStats {
   /// Audio packets received.
@@ -36,6 +71,13 @@ pub struct RxStats {
   /// Furthest ahead of our clock a packet was stamped since the previous
   /// take(), in samples.
   pub max_lead_samples: u64,
+  /// Histograms (edges HIST_EDGES_US, cumulative): wait in the kernel before
+  /// the read, and packet age when the kernel received it.
+  pub queue_hist: [u64; HIST_BUCKETS],
+  pub arrival_hist: [u64; HIST_BUCKETS],
+  /// Longest of each since the previous take(), ns.
+  pub max_queue_ns: u64,
+  pub max_arrival_ns: u64,
 }
 
 pub(crate) fn packet(age_samples: Option<u64>, latency_samples: usize, sample_rate: u32) {
@@ -155,6 +197,10 @@ pub fn take() -> RxStats {
     recv_errors: RECV_ERRORS.load(Ordering::Relaxed),
     early_packets: EARLY_PACKETS.load(Ordering::Relaxed),
     max_lead_samples: MAX_LEAD_SAMPLES.swap(0, Ordering::Relaxed),
+    queue_hist: hist(&QUEUE_HIST),
+    arrival_hist: hist(&ARRIVAL_HIST),
+    max_queue_ns: MAX_QUEUE_NS.swap(0, Ordering::Relaxed),
+    max_arrival_ns: MAX_ARRIVAL_NS.swap(0, Ordering::Relaxed),
   }
 }
 
@@ -172,6 +218,19 @@ mod tests {
     assert_eq!(after.packets - before.packets, 3);
     assert_eq!(after.late_packets - before.late_packets, 1);
     assert_eq!(after.max_age_samples, 300);
+  }
+
+  #[test]
+  fn timing_histograms() {
+    let before = take();
+    timing(150_000, 900_000); // 150 us in the kernel, 0.9 ms old on arrival
+    timing(2_000_000_000, 0); // realtime clock stepped: ignored
+    let after = take();
+    assert_eq!(after.queue_hist[1] - before.queue_hist[1], 1);
+    assert_eq!(after.arrival_hist[4] - before.arrival_hist[4], 0);
+    assert_eq!(after.arrival_hist[5] - before.arrival_hist[5], 1);
+    assert_eq!(after.max_queue_ns, 150_000);
+    assert_eq!(after.max_arrival_ns, 900_000);
   }
 
   #[test]

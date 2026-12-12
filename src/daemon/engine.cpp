@@ -838,6 +838,13 @@ EngineCounters Engine::counters() {
     c.rx_gaps = rs.gaps;
     c.rx_missing_samples = rs.missing_samples;
     c.rx_max_age_samples = rs.max_age_samples;
+    static_assert(VG_RX_HIST_BUCKETS == kHistBuckets, "histogram sizes");
+    for (int b = 0; b < kHistBuckets; ++b) {
+      c.rx_queue_hist[b] = rs.queue_hist[b];
+      c.rx_arrival_hist[b] = rs.arrival_hist[b];
+    }
+    c.rx_max_queue_ns = rs.max_queue_ns;
+    c.rx_max_arrival_ns = rs.max_arrival_ns;
     c.rx_early_packets = rs.early_packets;
     c.rx_max_lead_samples = rs.max_lead_samples;
     VgDanteTxStats ts{};

@@ -399,7 +399,14 @@ pub struct VgDanteRxStats {
     recv_errors: u64,
     early_packets: u64,
     max_lead_samples: u64,
+    queue_hist: [u64; rx_stats::HIST_BUCKETS],
+    arrival_hist: [u64; rx_stats::HIST_BUCKETS],
+    max_queue_ns: u64,
+    max_arrival_ns: u64,
 }
+
+// The C header sizes the receive histograms as VG_RX_HIST_BUCKETS (12).
+const _: () = assert!(rx_stats::HIST_BUCKETS == 12);
 
 /// # Safety
 /// `out` points to a writable VgDanteRxStats.
@@ -416,6 +423,10 @@ pub unsafe extern "C" fn vg_dante_rx_stats(out: *mut VgDanteRxStats) {
             recv_errors: s.recv_errors,
             early_packets: s.early_packets,
             max_lead_samples: s.max_lead_samples,
+            queue_hist: s.queue_hist,
+            arrival_hist: s.arrival_hist,
+            max_queue_ns: s.max_queue_ns,
+            max_arrival_ns: s.max_arrival_ns,
         };
     }
 }

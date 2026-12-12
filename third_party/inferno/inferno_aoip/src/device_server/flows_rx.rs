@@ -123,8 +123,13 @@ impl<P: ProxyToSamplesBuffer> FlowsReceiverInternal<P> {
     // timestamp sanity check below).
     let now_opt = clock.wrapping_now_in_timebase(sample_rate.into());
     loop {
-      match sd.socket.recv_from(&mut buf) {
-        Ok((recv_size, src)) => {
+      // Audio Kolektyw patch: with the kernel's arrival time where available.
+      #[cfg(unix)]
+      let received = crate::net_utils::recv_from_timestamped(&sd.socket, &mut buf);
+      #[cfg(not(unix))]
+      let received = sd.socket.recv_from(&mut buf).map(|(n, a)| (n, a, None));
+      match received {
+        Ok((recv_size, src, kernel_ns)) => {
           if recv_size < 9 {
             super::rx_stats::recv_error();
             Self::log_error(sd, format_args!("received corrupted (too small, {recv_size} bytes) packet on flow socket"));
@@ -165,6 +170,16 @@ impl<P: ProxyToSamplesBuffer> FlowsReceiverInternal<P> {
           if write {
             // Virgil patch: dropout diagnostics (see rx_stats.rs).
             super::rx_stats::packet(age, sd.latency_samples, sample_rate);
+            // Audio Kolektyw patch: split the age into the wait in the
+            // kernel (arrival to read) and the age on arrival (network and
+            // sender, plus the NIC/driver until the kernel stamped it).
+            if let (Some(k), Some(a)) = (kernel_ns, age) {
+              if let Ok(now_rt) = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) {
+                let queue_ns = (now_rt.as_nanos() as u64).saturating_sub(k);
+                let age_ns = a * 1_000_000_000 / sample_rate as u64;
+                super::rx_stats::timing(queue_ns, age_ns.saturating_sub(queue_ns));
+              }
+            }
             if let Some(now) = now_opt {
               let ahead = wrapped_diff(timestamp, now);
               if ahead > 0 && super::rx_stats::early(ahead as u64, sample_rate, ref_instant.elapsed().as_secs()) {
