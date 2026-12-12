@@ -80,6 +80,16 @@ struct State {
   int64_t free_base_ns = 0;
   std::atomic<UInt64> seed{1};
   uint64_t last_steps = 0;
+  // Audio Kolektyw fix: the HAL keeps counting its own sample time across a
+  // new zero time stamp seed (it does not restart IO at 0), so every switch
+  // of timeline (clock step, daemon restart, free-running and back) must
+  // keep sample time continuous: the new origin is chosen so the sample time
+  // goes on from where the old timeline was. Without it, after a daemon
+  // restart with apps attached, playback landed minutes ahead in the ring
+  // (silence on the network) until every app closed the device.
+  double cont_rel = 0;       // sample time at cont_ns, on the timeline in use
+  int64_t cont_ns = 0;
+  bool cont_valid = false;   // false at StartIO: the HAL starts at 0
   // Last good anchor, used when a read races the daemon publishing a new one,
   // and the clock_steps read just before it (its timeline).
   virgil::ClockAnchor last_anchor;
@@ -849,12 +859,24 @@ bool attach_daemon_locked() {
   return true;
 }
 
+// Sample time the HAL expects at now_ns (continuing the timeline in use), or
+// 0 when IO has just started.
+double continued_rel(int64_t now_ns) {
+  if (!g.cont_valid) return 0;
+  return g.cont_rel + double(now_ns - g.cont_ns) * g.sample_rate * 1e-9;
+}
+void note_rel(double rel, int64_t now_ns) {
+  g.cont_rel = rel;
+  g.cont_ns = now_ns;
+  g.cont_valid = true;
+}
+
 // Called with g.mutex held while free_running is set (the IO thread is not
 // using the client): attach and switch the IO path over to the daemon.
 bool go_live_locked() {
   double now = 0;
   if (!attach_daemon_locked() || !g.client.frame_now(&now)) return false;
-  g.base_frame = uint64_t(now);
+  g.base_frame = uint64_t(now - continued_rel(virgil::mono_ns()));
   g.have_anchor = false;
   ++g.seed;
   g.free_running.store(false, std::memory_order_release);
@@ -881,6 +903,7 @@ OSStatus StartIO(AudioServerPlugInDriverRef inDriver, AudioObjectID dev, UInt32)
   g.watcher_cv.wait(l, [] { return !g.watcher_stopping; });
   if (g.io_count++ > 0) return kAudioHardwareNoError;
   g.free_running.store(true);
+  g.cont_valid = false;  // a new IO run: the HAL starts sample time at 0
   g.free_base_ns = virgil::mono_ns();
   if (!go_live_locked()) ++g.seed;
   if (!g.watch_run.exchange(true)) g.watcher = std::thread(watch_daemon);
@@ -909,7 +932,7 @@ OSStatus StopIO(AudioServerPlugInDriverRef inDriver, AudioObjectID dev, UInt32) 
 
 // IO thread: the daemon went away (stopped, restarted with another layout).
 void lose_daemon(int64_t now_ns) {
-  g.free_base_ns = now_ns;
+  g.free_base_ns = now_ns - int64_t(continued_rel(now_ns) * 1e9 / g.sample_rate);
   g.have_anchor = false;
   ++g.seed;
   g.lost_ns.store(now_ns);
@@ -951,15 +974,17 @@ OSStatus GetZeroTimeStamp(AudioServerPlugInDriverRef inDriver, AudioObjectID dev
     if (steps != g.last_steps) {
       g.last_steps = steps;
       double f = a.frame_at(now_ns);
-      g.base_frame = uint64_t(f);
+      g.base_frame = uint64_t(f - continued_rel(now_ns));
       ++g.seed;
     }
     const double rel = a.frame_at(now_ns) - double(g.base_frame);
+    note_rel(rel, now_ns);
     const double zero = std::floor(rel / period) * period;
     *outSampleTime = zero;
     *outHostTime = ns_to_host(a.host_ns_at(double(g.base_frame) + zero));
   } else {
     const double rel = double(now_ns - g.free_base_ns) * g.sample_rate * 1e-9;
+    note_rel(rel, now_ns);
     const double zero = std::floor(rel / period) * period;
     *outSampleTime = zero;
     *outHostTime = ns_to_host(g.free_base_ns + int64_t(zero * 1e9 / g.sample_rate));
